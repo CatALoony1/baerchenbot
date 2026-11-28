@@ -10,6 +10,7 @@ router.get('/', async (req, res) => {
       id: guild.id,
       name: guild.name,
     }));
+    let quizlevel = 0;
     const lvlsys = {
       lvlUpTxt: '',
       lvlUpTxtRole: '',
@@ -57,6 +58,7 @@ router.get('/', async (req, res) => {
           lvlsys.lvlRoles = (config.LVL_ROLES ?? 'N') == 'J';
           lvlsys.numNamePrefix = config.LVL_NUM_NAME ?? '';
           lvlsys.customRoleNames = config.LVL_CUS_NAME ?? '';
+          quizlevel = Number(config.LVL_QUIZ_LEVEL ?? '0');
         }
       }
     }
@@ -66,6 +68,7 @@ router.get('/', async (req, res) => {
       selectedServerId: selectedServerId,
       lvlsys: lvlsys,
       error: null,
+      quizlevel: quizlevel,
     });
   } catch (error) {
     console.log(error);
@@ -86,6 +89,7 @@ router.get('/', async (req, res) => {
         numNamePrefix: '',
         customRoleNames: '',
       },
+      quizlevel: 0,
     });
   }
 });
@@ -139,7 +143,7 @@ router.post('/save', async (req, res) => {
     return res.redirect(targetUrl);
   } catch (error) {
     console.log(error);
-    y;
+
     return res.render('levelsystem', {
       guildIds: req.session.guildIds,
       servers: null,
@@ -156,6 +160,54 @@ router.post('/save', async (req, res) => {
         numNamePrefix: '',
         customRoleNames: '',
       },
+      quizlevel: 0,
+    });
+  }
+});
+router.post('/quizlevel', async (req, res) => {
+  try {
+    const { quizlevel, guildId } = req.body;
+    console.log(`Setting quiz level ${quizlevel} for guild ${guildId}`);
+    const cfg = await Config.findOne({
+      guildId: guildId,
+      key: 'LVL_QUIZ_LEVEL',
+    });
+    if (cfg) {
+      cfg.value = quizlevel;
+      await cfg.save();
+    } else {
+      const newCfg = new Config({
+        guildId: guildId,
+        key: 'LVL_QUIZ_LEVEL',
+        value: quizlevel,
+      });
+      await newCfg.save();
+    }
+
+    await refreshConfCache(guildId);
+    const targetUrl = guildId
+      ? `/levelsystem?serverId=${guildId}`
+      : '/levelsystem';
+    return res.redirect(targetUrl);
+  } catch (error) {
+    console.log(error);
+    return res.render('levelsystem', {
+      guildIds: req.session.guildIds,
+      servers: null,
+      selectedServerId: null,
+      error: error.message,
+      lvlsys: {
+        lvlUpTxt: '',
+        xpMessage: 0,
+        xpVoice: 0,
+        lvlSys: false,
+        xpLvlUp: 1,
+        lvlRole: 5,
+        lvlRoles: false,
+        numNamePrefix: '',
+        customRoleNames: '',
+      },
+      quizlevel: 0,
     });
   }
 });
