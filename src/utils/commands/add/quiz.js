@@ -3,11 +3,38 @@ const {
   TextInputBuilder,
   TextInputStyle,
   LabelBuilder,
+  MessageFlags,
 } = require('discord.js');
+const Level = require('../../../models/Level');
+const { confCache } = require('../../data/cache');
 
 async function doQuizCommand(interaction) {
   try {
     const mentionedUserId = interaction.user.id;
+    const level = null;
+    if (
+      confCache.get(interaction.guild.id) &&
+      confCache.get(interaction.guild.id).get('LVL_QUIZ_LEVEL')
+    ) {
+      level = await Level.findOne({
+        guildId: interaction.guild.id,
+        userId: mentionedUserId,
+        level: {
+          $gte: Number(
+            confCache.get(interaction.guild.id).get('LVL_QUIZ_LEVEL'),
+          ),
+        },
+      });
+    }
+    if (!level) {
+      await interaction.reply({
+        content: `Du hast noch nicht das erforderliche Level erreicht, um Quizfragen hinzuzufügen. Du benötigst Level ${confCache
+          .get(interaction.guild.id)
+          .get('LVL_QUIZ_LEVEL')}.`,
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
     const modal = new ModalBuilder()
       .setTitle('Trage eine Frage ein.')
       .setCustomId(`quizadd-${interaction.user.id}-${mentionedUserId}`);
