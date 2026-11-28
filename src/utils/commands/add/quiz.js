@@ -11,7 +11,7 @@ const { confCache } = require('../../data/cache');
 async function doQuizCommand(interaction) {
   try {
     const mentionedUserId = interaction.user.id;
-    const level = null;
+    let level = null;
     if (
       confCache.get(interaction.guild.id) &&
       confCache.get(interaction.guild.id).get('LVL_QUIZ_LEVEL')
