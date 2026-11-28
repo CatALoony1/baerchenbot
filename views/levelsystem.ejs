@@ -83,7 +83,7 @@
     <form action="/levelsystem/quizlevel" method="POST">
       <input type="hidden" name="guildId" value="<%= selectedServerId %>">
       <label for="quizlevel">Ab welchem Level Quizfragen hinzufügen:</label>
-      <input type="number" id="quizlevel" name="quizlevel" required value="<%= quizlevel || 0 %>" />
+      <input type="number" id="quizlevel" name="quizlevel" min="0" required value="<%= quizlevel || 0 %>" />
       <button type="submit">Speichern</button>
     </form>
   </div>
