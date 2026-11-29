@@ -31,7 +31,7 @@ async function doGeburtstagCommand(interaction) {
           await interaction.editReply(`Geburtstag erfolgreich eingetragen.`);
         } else {
           await interaction.editReply(
-            `Du hast deinen Geburtstag bereits eingetragen. Dein Geburtstag ist der ${geburtstag}. Möchtest du das ändern, wende dich bitte an die Admins o. Moderatoren.`,
+            `Du hast deinen Geburtstag bereits eingetragen. Dein Geburtstag ist der ${level.geburtstag}. Möchtest du das ändern, wende dich bitte an die Admins o. Moderatoren.`,
           );
         }
       } else {
