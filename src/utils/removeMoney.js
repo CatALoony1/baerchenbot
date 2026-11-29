@@ -37,9 +37,6 @@ async function removeMoney(member, money) {
       await newInventar.save();
       await newUser.save();
     }
-    const gluecksrad = await Gluecksrad.findOne({ guildId: member.guild.id });
-    gluecksrad.sonderpool += Math.floor(money / 10);
-    gluecksrad.save();
     return money;
   } catch (error) {
     console.log(error);
