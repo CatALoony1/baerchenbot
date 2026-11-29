@@ -33,7 +33,7 @@ router.get('/', async (req, res) => {
       bump: undefined,
       birth: undefined,
     };
-    const inactive = {
+    let inactive = {
       inacton: false,
       inacttime: 0,
       lurkon: false,
@@ -41,7 +41,7 @@ router.get('/', async (req, res) => {
       deleteon: false,
       deletetime: 0,
     };
-    const ai = {
+    let ai = {
       active: false,
       text: '',
     };
@@ -108,10 +108,10 @@ router.get('/', async (req, res) => {
             } else if (type === 'BIRTH') {
               pingselection.birth = value;
             }
-          } else if (kind === 'AI') {
-            if (type === 'ACTIVE') {
+          } else if (type === 'AI') {
+            if (kind === 'ACTIVE') {
               ai.active = value == 'J';
-            } else if (type === 'TEXT') {
+            } else if (kind === 'TEXT') {
               ai.text = value;
             }
           }
