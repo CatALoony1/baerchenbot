@@ -1,4 +1,5 @@
 const Level = require('../../../models/Level');
+const { MessageFlags } = require('discord.js');
 
 async function doGeburtstagCommand(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
