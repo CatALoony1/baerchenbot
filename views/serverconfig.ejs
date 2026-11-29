@@ -330,7 +330,9 @@
         <button type="submit">Speichern</button>
       </form>
     </details>
+    <br />
     <hr>
+    <br />
     <details>
       <summary>Geburtstagsnachricht konfigurieren</summary>
       <form action="/serverconfig/message" method="POST">
@@ -367,7 +369,9 @@
         <button type="submit">Speichern</button>
       </form>
     </details>
+    <br />
     <hr>
+    <br />
     <details>
       <summary>Neujahrsnachricht konfigurieren</summary>
       <form action="/serverconfig/message" method="POST">
@@ -396,7 +400,9 @@
         <button type="submit">Speichern</button>
       </form>
     </details>
+    <br />
     <hr>
+    <br />
     <details>
       <summary>Inaktivitätsprüfung konfigurieren</summary>
       <form action="/serverconfig/inactivity" method="POST">
@@ -429,7 +435,9 @@
         <input type="number" id="deletetime" name="deletetime" min="0" value="<%= inactive.deletetime || 0 %>" required %>">
         <button type="submit">Speichern</button>
       </form>
+      <br />
       <hr>
+      <br />
       <details>
         <summary>KI-Chat konfigurieren</summary>
         <form action="/serverconfig/ai-setup" method="POST">
@@ -439,12 +447,15 @@
           <input type="radio" id="aion" name="aiactive" value="J" <%= ai.active ? 'checked' : '' %>>
           <label for="aioff">Nein</label>
           <input type="radio" id="aioff" name="aiactive" value="N" <%= !ai.active ? 'checked' : '' %>>
+          <br />
+          <br />
           <label for="aiPersonality">Persönlichkeit der KI:</label>
           <textarea id="aiPersonality" name="aiPersonality" rows="5" cols="90"><%= ai.text || '' %></textarea>
           <br /><br /><br />
           <button type="submit">Speichern</button>
         </form>
       </details>
+      <br />
       <div id="giphyModal-outer" class="giphy-modal-outer-div">
         <div id="giphyModal" class="giphy-modal-div">
           <div class="giphy-header">
