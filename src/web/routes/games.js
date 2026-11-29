@@ -104,11 +104,12 @@ router.post('/money', async (req, res) => {
       moneyVoice,
       moneyLevelup,
       moneyBirthday,
+      moneyBump,
       moneyBoosterPerc,
       guildId,
     } = req.body;
     console.log(
-      `/money call with guildId: ${guildId}, moneyName: ${moneyName}, moneyMessage: ${moneyMessage}, moneyVoice: ${moneyVoice}, moneyLevelup: ${moneyLevelup}, moneyBirthday: ${moneyBirthday} moneyBoosterPerc: ${moneyBoosterPerc}`,
+      `/money call with guildId: ${guildId}, moneyName: ${moneyName}, moneyBump: ${moneyBump}, moneyMessage: ${moneyMessage}, moneyVoice: ${moneyVoice}, moneyLevelup: ${moneyLevelup}, moneyBirthday: ${moneyBirthday} moneyBoosterPerc: ${moneyBoosterPerc}`,
     );
     const keyList = [
       'MONEY_NAME',
@@ -116,6 +117,7 @@ router.post('/money', async (req, res) => {
       'MONEY_MESSAGE',
       'MONEY_VOICE',
       'MONEY_BIRTHDAY',
+      'MONEY_BUMP',
       'MONEY_BOOSTER_PERC',
     ];
     const valList = [
@@ -124,6 +126,7 @@ router.post('/money', async (req, res) => {
       moneyMessage,
       moneyVoice,
       moneyBirthday,
+      moneyBump,
       moneyBoosterPerc,
     ];
     await addToDbMoney(keyList, valList, guildId);

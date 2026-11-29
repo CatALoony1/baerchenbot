@@ -3,6 +3,7 @@ const Level = require('../../models/Level');
 const { Message, EmbedBuilder } = require('discord.js');
 const { confCache } = require('../data/cache');
 const getGifById = require('../getGifById');
+const giveMoney = require('../giveMoney');
 
 /**
  *
@@ -71,6 +72,16 @@ async function bumpDone(message) {
         newMessage = await channel.send({
           embeds: [embed],
         });
+      }
+      if (
+        confCache.get(guildId) &&
+        confCache.get(guildId).get('MONEY_BUMP') &&
+        Number(confCache.get(guildId).get('MONEY_BUMP')) > 0
+      ) {
+        await giveMoney(
+          member,
+          Number(confCache.get(guildId).get('MONEY_BUMP')),
+        );
       }
     }
     const query = {
