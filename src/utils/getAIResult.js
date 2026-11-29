@@ -9,7 +9,7 @@ async function getAIResult(prompt, sysInstruction) {
     console.log(`AI-Input:${prompt}`);
 
     response = await genAI.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-3.8-flash',
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       config: {
         systemInstruction: sysInstruction,
@@ -19,7 +19,7 @@ async function getAIResult(prompt, sysInstruction) {
     });
     console.log(response);
     response = await genAI.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-3.8-flash',
       input: prompt,
       system_instruction: sysInstruction,
     });
