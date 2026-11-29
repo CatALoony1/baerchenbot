@@ -13,6 +13,9 @@ module.exports = {
       return;
     }
     console.log(message);
+    console.log(message.content);
+    console.log(message.embeds);
+    console.log(message.attachments);
     let gueltig = true;
     if (message.author.bot && message.author.tag.includes('DISBOARD')) {
       await bumpDone(message);
