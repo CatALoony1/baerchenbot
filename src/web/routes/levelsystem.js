@@ -22,6 +22,9 @@ router.get('/', async (req, res) => {
       lvlRoles: false,
       numNamePrefix: '',
       customRoleNames: '',
+      bonusXpBild: 0,
+      bonusXpNachricht: 0,
+      bonusXpZeichen: 0,
     };
     const allowedGuilds = req.session.guildIds;
     if (allowedGuilds !== 'all') {
@@ -59,6 +62,11 @@ router.get('/', async (req, res) => {
           lvlsys.numNamePrefix = config.LVL_NUM_NAME ?? '';
           lvlsys.customRoleNames = config.LVL_CUS_NAME ?? '';
           quizlevel = Number(config.LVL_QUIZ_LEVEL ?? '0');
+          lvlsys.bonusXpBild = Number(config.LVL_BONUS_XP_BILD ?? '0');
+          lvlsys.bonusXpNachricht = Number(
+            config.LVL_BONUS_XP_NACHRICHT ?? '0',
+          );
+          lvlsys.bonusXpZeichen = Number(config.LVL_BONUS_XP_ZEICHEN ?? '0');
         }
       }
     }
@@ -127,6 +135,53 @@ router.post('/save', async (req, res) => {
       { key: 'LVL_ROLES', value: lvlRoles == 'customName' ? 'J' : 'N' },
       { key: 'LVL_CUS_NAME', value: lvlRoles == 'customName' ? roleName : '' },
       { key: 'LVL_NUM_NAME', value: lvlRoles != 'customName' ? roleName : '' },
+    ];
+    const bulkOps = bulkObj.map((config) => ({
+      updateOne: {
+        filter: { guildId: guildId, key: config.key },
+        update: { $set: { value: config.value } },
+        upsert: true,
+      },
+    }));
+    await Config.bulkWrite(bulkOps);
+    await refreshConfCache(guildId);
+    const targetUrl = guildId
+      ? `/levelsystem?serverId=${guildId}`
+      : '/levelsystem';
+    return res.redirect(targetUrl);
+  } catch (error) {
+    console.log(error);
+
+    return res.render('levelsystem', {
+      guildIds: req.session.guildIds,
+      servers: null,
+      selectedServerId: null,
+      error: error.message,
+      lvlsys: {
+        lvlUpTxt: '',
+        xpMessage: 0,
+        xpVoice: 0,
+        lvlSys: false,
+        xpLvlUp: 1,
+        lvlRole: 5,
+        lvlRoles: false,
+        numNamePrefix: '',
+        customRoleNames: '',
+      },
+      quizlevel: 0,
+    });
+  }
+});
+router.post('/bonusXp', async (req, res) => {
+  try {
+    const { bonusXpBild, bonusXpNachricht, bonusXpZeichen, guildId } = req.body;
+    console.log(
+      `/bonusXp call with guildId: ${guildId}, bonusXpBild: ${bonusXpBild}, bonusXpNachricht: ${bonusXpNachricht}, bonusXpZeichen: ${bonusXpZeichen}`,
+    );
+    const bulkObj = [
+      { key: 'LVL_BONUS_XP_BILD', value: bonusXpBild },
+      { key: 'LVL_BONUS_XP_NACHRICHT', value: bonusXpNachricht },
+      { key: 'LVL_BONUS_XP_ZEICHEN', value: bonusXpZeichen },
     ];
     const bulkOps = bulkObj.map((config) => ({
       updateOne: {
