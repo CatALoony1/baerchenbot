@@ -26,6 +26,7 @@ router.get('/', async (req, res) => {
     let defaultRole = [];
     let gifTextList = new Map();
     let ruleSecret = '';
+    let ruleQuestion = '';
     let pingselection = {
       welcome: undefined,
       bye: undefined,
@@ -86,6 +87,8 @@ router.get('/', async (req, res) => {
             gifTextList = addToList(type, value, gifTextList, kind);
           } else if (key === 'RULE_SECRET') {
             ruleSecret = value;
+          } else if (key === 'RULE_QUESTION') {
+            ruleQuestion = value;
           } else if (key == 'INACTIVE_ON') {
             inactive.inacton = value === 'J';
           } else if (key == 'INACTIVE_LURK_ON') {
@@ -131,6 +134,7 @@ router.get('/', async (req, res) => {
       giphyApiKey: process.env.GIPHY_API,
       gifTextList: gifTextList,
       ruleSecret: ruleSecret,
+      ruleQuestion: ruleQuestion,
       inactive: inactive,
       pingselection: pingselection,
       ai: ai,
@@ -246,7 +250,7 @@ router.post('/inactivity', async (req, res) => {
 
 router.post('/set-rule-secret', async (req, res) => {
   try {
-    const { ruleSecret, guildId } = req.body;
+    const { ruleSecret, ruleQuestion, guildId } = req.body;
     console.log(`Setting rule secret ${ruleSecret} for guild ${guildId}`);
     const cfg = await Config.findOne({
       guildId: guildId,
@@ -262,6 +266,21 @@ router.post('/set-rule-secret', async (req, res) => {
         value: ruleSecret,
       });
       await newCfg.save();
+    }
+    const cfg2 = await Config.findOne({
+      guildId: guildId,
+      key: 'RULE_QUESTION',
+    });
+    if (cfg2) {
+      cfg2.value = ruleQuestion;
+      await cfg2.save();
+    } else {
+      const newCfg2 = new Config({
+        guildId: guildId,
+        key: 'RULE_QUESTION',
+        value: ruleQuestion,
+      });
+      await newCfg2.save();
     }
     const serverConf = await ServerConfig.findOne({
       guildId: guildId,
@@ -437,6 +456,7 @@ function getErrorReturn(req, error) {
     giphyApiKey: process.env.GIPHY_API,
     gifTextList: new Map(),
     ruleSecret: '',
+    ruleQuestion: '',
     inactive: {
       inacton: false,
       inacttime: 0,
