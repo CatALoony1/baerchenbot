@@ -146,7 +146,7 @@ function startJob(client) {
     console.log('CustomStatus-Job is already running.');
     return;
   }
-  customStatusJob = cron.schedule('* * * * *', async function () {
+  customStatusJob = cron.schedule('0 * * * *', async function () {
     //30sec
     try {
       await client.user.setPresence(status[getRandom(0, status.length - 1)]);
