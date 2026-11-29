@@ -47,7 +47,7 @@
       <textarea id="lvlupText" name="text" rows="5" cols="90" required><%= lvlsys.lvlUpTxt || '' %></textarea>
       <br /><br />
       <label for=" text">Levelup-Nachricht(wenn eine neue Rolle vergeben wird, Platzhalter [role]):</label>
-      <textarea id="lvlupTextRole" name="textRole" rows="5" cols="90" required value="<%= lvlsys.lvlUpTxtRole || '' %>"></textarea>
+      <textarea id="lvlupTextRole" name="textRole" rows="5" cols="90" required><%= lvlsys.lvlUpTxtRole || '' %></textarea>
       <br /><br />
       <label for="xpMessage">XP pro geschriebener Nachricht</label>
       <input type="number" id="xpMessage" name="xpMessage" min="0" required value="<%= lvlsys.xpMessage || 0 %>" />
@@ -114,7 +114,7 @@
       } else if (document.getElementById('customName').checked) {
         roleNames.innerHTML = `
           <label for="customRoleNames">Kommasepariert die Rollennamen eintragen. Es wird die Reihenfolge der Eintragung verwendet.</label>
-          <textarea id="customRoleNames" name="roleName" rows="5" cols="90" required value="<%= lvlsys.customRoleNames || '' %><"></textarea>
+          <textarea id="customRoleNames" name="roleName" rows="5" cols="90" required><%= lvlsys.customRoleNames || '' %></textarea>
       `;
       }
     }
