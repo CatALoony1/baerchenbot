@@ -22,6 +22,7 @@ const channelTypeMapping = {
   quote: 'QUOTE_ID',
   welcome: 'WELCOME_ID',
   miesmuschel: 'MIESMUSCHEL_ID',
+  ai: 'AI_ID',
 };
 router.get('/', async (req, res) => {
   try {

@@ -26,6 +26,7 @@ const idUses = {
   WELCOME_ID: 'Channel in dem die Willkommensnachricht geschickt wird.',
   MIESMUSCHEL_ID:
     'Channel in dem der magischen Miesmuschel Fragen gestellt werden können.',
+  AI_ID: 'Channel in dem man mit der KI sprechen kann.',
 };
 
 module.exports = idUses;
