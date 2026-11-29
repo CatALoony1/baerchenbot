@@ -36,7 +36,7 @@ module.exports = {
     console.log(`Starting Jobs...`);
     try {
       const jobsActive = await Config.findOne({ key: 'jobsActive' });
-      if (jobsActive && jobsActive.value == 'J') {
+      if (!jobsActive || jobsActive.value != 'N') {
         bumpReminderJob.startJob(client);
         checkInactiveJob.startJob(client);
         customStatusJob.startJob(client);
