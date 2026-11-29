@@ -178,6 +178,8 @@
     <p>Der Kanal für Regeln muss ausgewählt sein. (Auf der Seite von "Kanäle auswählen")</p>
     <form action="/serverconfig/set-rule-secret" method="POST">
       <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+      <label for="ruleQuestion">Frage zur Regelbestätigung:</label>
+      <input type="text" id="ruleQuestion" name="ruleQuestion" required value="<%= ruleQuestion || '' %>" />
       <label for="ruleSecret">Lösungswort zur Regelbestätigung:</label>
       <input type="text" id="ruleSecret" name="ruleSecret" maxlength="15" required value="<%= ruleSecret || '' %>" />
       <button type="submit">Speichern</button>
