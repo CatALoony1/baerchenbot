@@ -13,10 +13,8 @@ async function giveUserXp(message) {
     return;
   }
   let bonusXp = 0;
-  console.log(message);
-
-  /*if (
-    message.attachements.size > 0 &&
+  if (
+    message.attachments.size > 0 &&
     confCache.get(message.guild.id)?.get('LVL_BONUS_XP_BILD')
   ) {
     for (const attachment of message.attachments.values()) {
@@ -30,7 +28,7 @@ async function giveUserXp(message) {
         break;
       }
     }
-  }*/
+  }
   if (
     confCache.get(message.guild.id) &&
     confCache.get(message.guild.id).get('LVL_BONUS_XP_NACHRICHT') &&
