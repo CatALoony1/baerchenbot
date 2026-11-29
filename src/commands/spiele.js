@@ -10,17 +10,17 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName('spiele')
     .setDescription('Zeigt all deine Spiele-Bezogenen Daten.')
-    .addSubcommand((subcommand) =>
+    /*.addSubcommand((subcommand) =>
       subcommand.setName('shop').setDescription('Zeigt den Item-Shop an.'),
     )
     .addSubcommand((subcommand) =>
       subcommand.setName('use_item').setDescription('Benutze ein Item.'),
-    )
+    )*/
     .addSubcommand((subcommand) =>
       subcommand
         .setName('gamestats')
         .setDescription('Zeigt all deine Spiele-Bezogenen Daten.'),
-    )
+    ) /*
     .addSubcommand((subcommand) =>
       subcommand
         .setName('eigene_tiere')
@@ -30,7 +30,7 @@ module.exports = {
       subcommand
         .setName('keks_essen')
         .setDescription('Schnellzugriff aufs Kekse essen.'),
-    )
+    )*/
     .addSubcommand((subcommand) =>
       subcommand
         .setName('leaderboard')

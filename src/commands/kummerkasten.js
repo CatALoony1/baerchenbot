@@ -5,6 +5,7 @@ const {
   TextInputBuilder,
   TextInputStyle,
   LabelBuilder,
+  PermissionFlagsBits,
 } = require('discord.js');
 
 module.exports = {
@@ -14,11 +15,14 @@ module.exports = {
     .setContexts([
       InteractionContextType.Guild,
       InteractionContextType.PrivateChannel,
-    ]),
+    ])
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   run: async ({ interaction }) => {
     console.log(
       `SlashCommand ${interaction.commandName} was executed by user ${interaction.member.user.tag}`,
     );
+    await interaction.reply('Deaktiviert- in Überarbeitung');
+    /*
     try {
       const modal = new ModalBuilder()
         .setTitle('Schreibe eine Nachricht.')
@@ -36,5 +40,6 @@ module.exports = {
     } catch (err) {
       console.log(err);
     }
+      */
   },
 };
