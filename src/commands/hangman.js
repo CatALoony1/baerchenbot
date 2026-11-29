@@ -3,10 +3,12 @@ const {
   InteractionContextType,
   EmbedBuilder,
   AttachmentBuilder,
+  MessageFlags,
 } = require('discord.js');
 const Hangman = require('../models/Hangman');
 const path = require('node:path');
 const wordList = require('../utils/data/wordList').hangmanWordList;
+const { serverConfCache } = require('../utils/data/cache.js');
 
 function getRandom(min, max) {
   min = Math.ceil(min);
@@ -44,6 +46,18 @@ module.exports = {
     console.log(
       `SlashCommand ${interaction.commandName} was executed by user ${interaction.member.user.tag}`,
     );
+    if (
+      !serverConfCache.get(interaction.guild.id) ||
+      !serverConfCache.get(interaction.guild.id).get('SPIELE_ID') ||
+      interaction.channel.id !=
+        serverConfCache.get(interaction.guild.id).get('SPIELE_ID')
+    ) {
+      await interaction.reply({
+        content: `Dieser Befehl ist hier nicht erlaubt!`,
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
     try {
       await interaction.deferReply();
       let wortobj = interaction.options.get('wort');
