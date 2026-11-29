@@ -51,37 +51,41 @@ async function jobFunction(client) {
           serverConfCache.get(guildId).get('QUIZ_ID'),
         );
         const embed = await createQuizLeaderboardEmbeds(0, client, guildId);
-        const pageDownButton = new ButtonBuilder()
-          .setEmoji('⬅️')
-          .setLabel('Zurück')
-          .setStyle(ButtonStyle.Primary)
-          .setCustomId(`qPageDown`);
+        if (embed) {
+          const pageDownButton = new ButtonBuilder()
+            .setEmoji('⬅️')
+            .setLabel('Zurück')
+            .setStyle(ButtonStyle.Primary)
+            .setCustomId(`qPageDown`);
 
-        const pageUpButton = new ButtonBuilder()
-          .setEmoji('➡️')
-          .setLabel('Vorwärts')
-          .setStyle(ButtonStyle.Primary)
-          .setCustomId(`qPageUp`);
+          const pageUpButton = new ButtonBuilder()
+            .setEmoji('➡️')
+            .setLabel('Vorwärts')
+            .setStyle(ButtonStyle.Primary)
+            .setCustomId(`qPageUp`);
 
-        const firstRow = new ActionRowBuilder().addComponents(
-          pageDownButton,
-          pageUpButton,
-        );
+          const firstRow = new ActionRowBuilder().addComponents(
+            pageDownButton,
+            pageUpButton,
+          );
 
-        await targetChannel.send({
-          embeds: [embed],
-          components: [firstRow],
-        });
+          await targetChannel.send({
+            embeds: [embed],
+            components: [firstRow],
+          });
+        }
 
         const fetchedQuestions = await QuizQuestions.find({
           guildId: guildId,
           asked: 'N',
         });
-        const numberQuestions = new EmbedBuilder();
-        numberQuestions.setColor(0x868686);
-        numberQuestions.setTitle(`Anzahl der Fragen in der DB:`);
-        numberQuestions.setDescription(`${fetchedQuestions.length}`);
-        await targetChannel.send({ embeds: [numberQuestions] });
+        if (fetchedQuestions.length > 0) {
+          const numberQuestions = new EmbedBuilder();
+          numberQuestions.setColor(0x868686);
+          numberQuestions.setTitle(`Anzahl der Fragen in der DB:`);
+          numberQuestions.setDescription(`${fetchedQuestions.length}`);
+          await targetChannel.send({ embeds: [numberQuestions] });
+        }
       }
     }
   } catch (error) {

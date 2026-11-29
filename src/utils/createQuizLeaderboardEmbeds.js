@@ -8,7 +8,7 @@ async function createQuizLeaderboardEmbeds(page, client, guildId) {
 
   if (fetchedStats.length === 0) {
     console.log('ERROR: Niemand auf dem Server hat Level');
-    return;
+    return undefined;
   }
   let oldUsers = [];
   for (let j = 0; j < fetchedStats.length; j++) {

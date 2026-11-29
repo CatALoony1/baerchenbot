@@ -215,7 +215,7 @@ async function jobFunction(client) {
             return;
           });
         } else {
-          targetChannel.send('Es gibt leider keine unbeantworteten Fragen.');
+          console.log('no quizquestions available');
         }
       }
     } catch (error) {
