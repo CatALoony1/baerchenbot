@@ -23,8 +23,17 @@ module.exports = {
           serverConfCache.get(message.guild.id).get('VORSTELLUNG_ID')
       ) {
         gueltig = await vorstellungcheck(message);
-      } else if (message.content.includes('TODOJG_KI_MENTION')) {
-        await aiMention(message);
+      } else if (
+        message.content.includes(client.user.id) &&
+        serverConfCache.get(message.guild.id) &&
+        serverConfCache.get(message.guild.id).get('AI_ID') &&
+        message.channel.id ===
+          serverConfCache.get(message.guild.id).get('AI_ID') &&
+        confCache.get(message.guild.id) &&
+        confCache.get(message.guild.id).get('AI_ACTIVE') &&
+        confCache.get(message.guild.id).get('AI_ACTIVE') == 'J'
+      ) {
+        await aiMention(message, client);
       } else if (
         serverConfCache.get(message.guild.id) &&
         serverConfCache.get(message.guild.id).get('MIESMUSCHEL_ID') &&

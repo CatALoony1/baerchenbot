@@ -9,11 +9,10 @@ async function getAIResult(prompt, sysInstruction) {
     console.log(`AI-Input:${prompt}`);
 
     response = await genAI.models.generateContent({
-      model: 'gemini-2.6-flash',
+      model: 'gemini-4-hydrogen',
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       config: {
         systemInstruction: sysInstruction,
-        tools: [{ googleSearch: {} }],
         maxOutputTokens: 490,
         candidateCount: 1,
       },
