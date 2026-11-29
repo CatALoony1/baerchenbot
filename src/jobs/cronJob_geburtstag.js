@@ -45,6 +45,29 @@ async function jobFunction(client) {
     for (const guild of guilds) {
       let refreshConf = false;
       if (
+        confCache.get(guild.id) &&
+        confCache.get(guild.id).get('GEBURTSTAG_ACTIVE') &&
+        confCache.get(guild.id).get('GEBURTSTAG_ACTIVE').length > 0 &&
+        serverConfCache.get(guild.id) &&
+        serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID') &&
+        serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID').length > 0
+      ) {
+        const roleOld = guild.roles.cache.get(
+          serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID'),
+        );
+        refreshConf = true;
+        const oldMembers = confCache
+          .get(guild.id)
+          .get('GEBURTSTAG_ACTIVE')
+          .split(',');
+        for (const oldMemId of oldMembers) {
+          const oldBdayMem = guild.members.cache.get(oldMemId);
+          if (oldBdayMem) {
+            await oldBdayMem.roles.remove(roleOld);
+          }
+        }
+      }
+      if (
         serverConfCache.get(guild.id) &&
         serverConfCache.get(guild.id).get('ALLGEMEIN_ID') &&
         ((confCache.get(guild.id).get('BIRTH_HEADER') &&
