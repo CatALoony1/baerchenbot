@@ -41,6 +41,10 @@ router.get('/', async (req, res) => {
       deleteon: false,
       deletetime: 0,
     };
+    const ai = {
+      active: false,
+      text: '',
+    };
     if (!req.session.selGuild && !req.query.serverId) {
       req.session.selGuild = servers[0]?.id;
     } else if (
@@ -104,6 +108,12 @@ router.get('/', async (req, res) => {
             } else if (type === 'BIRTH') {
               pingselection.birth = value;
             }
+          } else if (kind === 'AI') {
+            if (type === 'ACTIVE') {
+              ai.active = value == 'J';
+            } else if (type === 'TEXT') {
+              ai.text = value;
+            }
           }
         }
       }
@@ -121,6 +131,7 @@ router.get('/', async (req, res) => {
       ruleSecret: ruleSecret,
       inactive: inactive,
       pingselection: pingselection,
+      ai: ai,
     });
   } catch (error) {
     console.log(error);
@@ -272,6 +283,56 @@ router.post('/set-rule-secret', async (req, res) => {
   }
 });
 
+router.post('/ai-setup', async (req, res) => {
+  try {
+    const { aiactive, aiPersonality, guildId } = req.body;
+    console.log(`Setting ai to ${aiactive} for guild ${guildId}`);
+    const cfg = await Config.find({
+      guildId: guildId,
+      key: { $regex: '^AI_' },
+    });
+    let active = false;
+    let text = false;
+    if (cfg) {
+      for (const conf of cfg) {
+        if (conf.key === 'AI_ACTIVE') {
+          conf.value = aiactive;
+          await conf.save();
+          active = true;
+        } else if (conf.key === 'AI_TEXT') {
+          conf.value = aiPersonality;
+          await conf.save();
+          text = true;
+        }
+      }
+    }
+    if (!active) {
+      const newCfg = new Config({
+        guildId: guildId,
+        key: 'AI_ACTIVE',
+        value: aiactive,
+      });
+      await newCfg.save();
+    }
+    if (!text) {
+      const newCfg = new Config({
+        guildId: guildId,
+        key: 'AI_TEXT',
+        value: aiPersonality,
+      });
+      await newCfg.save();
+    }
+    await refreshConfCache(guildId);
+    const targetUrl = guildId
+      ? `/serverconfig?serverId=${guildId}`
+      : '/serverconfig';
+    return res.redirect(targetUrl);
+  } catch (error) {
+    console.log(error);
+    return res.render('serverconfig', getErrorReturn(req, error));
+  }
+});
+
 async function addToDb(giphyId, text, header, ping, guildId, identifier) {
   const gifId = giphyId || '';
   const txt = text || '';
@@ -388,6 +449,10 @@ function getErrorReturn(req, error) {
       boost: undefined,
       bump: undefined,
       birth: undefined,
+    },
+    ai: {
+      active: false,
+      text: '',
     },
   };
 }
