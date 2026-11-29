@@ -11,7 +11,7 @@ router.get('/', async (req, res) => {
       name: guild.name,
     }));
     let quizlevel = 0;
-    const lvlsys = {
+    let lvlsys = {
       lvlUpTxt: '',
       lvlUpTxtRole: '',
       xpMessage: 0,
