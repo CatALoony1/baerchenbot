@@ -13,7 +13,8 @@ async function giveUserXp(message) {
     return;
   }
   let bonusXp = 0;
-  console.log(message.attachements);
+  console.log(message);
+
   /*if (
     message.attachements.size > 0 &&
     confCache.get(message.guild.id)?.get('LVL_BONUS_XP_BILD')
