@@ -17,14 +17,14 @@ async function getAIResult(prompt, sysInstruction) {
         candidateCount: 1,
       },
     });
-    console.log(response);
+    console.log(`Testresult-1; ${response.text}`);
     response = await genAI.interactions.create({
       model: 'gemini-3.5-flash-lite',
       input: prompt,
       system_instruction: sysInstruction,
     });
-    console.log(response);
-    console.log(`AI-Result:${response.text}`);
+    console.log(`Testreult1:  ${response.output_text}`);
+    //console.log(`AI-Result:${response.text}`);
     console.log(response.usageMetadata.totalTokenCount);
     return response.candidates[0].content.parts[0].text;
   } catch (error) {
