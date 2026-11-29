@@ -75,7 +75,7 @@ router.get('/', async (req, res) => {
             defaultRole[3] = confi.objectId;
           } else if (confi.variableName == 'GEBURTSTAG_ROLE_ID') {
             defaultRole[4] = confi.objectId;
-          }
+          } // Text
         }
         const cfg = await Config.find({
           guildId: selectedServerId,
