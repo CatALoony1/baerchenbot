@@ -24,7 +24,8 @@ async function giveUserXp(message) {
           attachment.contentType.startsWith('video/'))
       ) {
         bonusXp +=
-          confCache.get(message.guild.id)?.get('LVL_BONUS_XP_BILD') || 0;
+          Number(confCache.get(message.guild.id)?.get('LVL_BONUS_XP_BILD')) ||
+          0;
         break;
       }
     }
