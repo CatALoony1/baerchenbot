@@ -12,6 +12,7 @@ module.exports = {
     if (!message.inGuild() || message.webhookId) {
       return;
     }
+    console.log(message);
     let gueltig = true;
     if (message.author.bot && message.author.tag.includes('DISBOARD')) {
       await bumpDone(message);
