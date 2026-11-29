@@ -4,7 +4,7 @@ const calculateLevelXp = require('../utils/calculateLevelXp');
 const giveMoney = require('../utils/giveMoney');
 const { serverConfCache, confCache } = require('./data/cache');
 
-async function giveXP(member, channel, message) {
+async function giveXP(member, channel, message, bonusXp = 0) {
   const query = {
     userId: member.user.id,
     guildId: member.guild.id,
@@ -23,6 +23,7 @@ async function giveXP(member, channel, message) {
       const multiplier = confCache.get(member.guild.id).get('xpMultiplier')
         ? Number(confCache.get(member.guild.id).get('xpMultiplier'))
         : 1;
+      xpAmount += bonusXp;
       xpAmount = xpAmount * multiplier;
       if (level) {
         if (message) {
