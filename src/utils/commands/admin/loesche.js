@@ -1,3 +1,4 @@
+const { MessageFlags } = require('discord.js');
 async function doloescheCommand(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const amount = interaction.options.get('anzahl').value;
