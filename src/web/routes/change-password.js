@@ -40,7 +40,7 @@ router.post('/change', async (req, res) => {
           });
         } else {
           console.log(
-            `User ${user.user} failed to change password, incorrect old password.`,
+            `User ${req.session.userId} failed to change password, incorrect old password.`,
           );
           return res.render('change-password', {
             guildIds: req.session.guildIds,
