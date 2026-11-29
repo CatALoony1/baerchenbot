@@ -103,7 +103,7 @@ router.get('/', async (req, res) => {
               pingselection.welcome = value;
             } else if (type === 'BOOST') {
               pingselection.boost = value;
-            } else if (type === 'BUMP') {
+            } else if (type === 'BUMPREM') {
               pingselection.bump = value;
             } else if (type === 'BIRTH') {
               pingselection.birth = value;
