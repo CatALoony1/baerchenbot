@@ -181,7 +181,7 @@ async function jobFunction(client) {
                   serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID'),
                 );
                 await member.roles.add(role);
-                const conf = await Config.findOne({
+                let conf = await Config.findOne({
                   guildId: guild.id,
                   key: 'GEBURTSTAG_ACTIVE',
                 });
