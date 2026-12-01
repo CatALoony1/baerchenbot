@@ -12,7 +12,7 @@ function startJob(client) {
   }
   newYearJob = cron.schedule('0 0 1 1 *', async function () {
     const guilds = await client.guilds.cache;
-    for (const guild of guilds) {
+    for (const guild of guilds.values()) {
       if (
         serverConfCache.get(guild.id) &&
         serverConfCache.get(guild.id).get('ALLGEMEIN_ID') &&

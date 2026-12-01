@@ -18,7 +18,7 @@ function startJob(client) {
   }
   checkActiveItemsJob = cron.schedule('*/5 * * * *', async function () {
     const guilds = await client.guilds.cache;
-    for (const guild of guilds) {
+    for (const guild of guilds.values()) {
       try {
         if (
           serverConfCache.get(guild.id) &&

@@ -41,7 +41,7 @@ function isRunning() {
 async function jobFunction(client) {
   try {
     const guilds = await client.guilds.cache;
-    for (const guild of guilds) {
+    for (const guild of guilds.values()) {
       const guildId = guild.id;
       if (
         serverConfCache.get(guildId) &&

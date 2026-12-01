@@ -43,7 +43,7 @@ async function jobFunction(client) {
   try {
     console.log('Test-1');
     const guilds = await client.guilds.cache;
-    for (const guild of guilds) {
+    for (const guild of guilds.values()) {
       let refreshConf = false;
       if (
         confCache.get(guild.id) &&

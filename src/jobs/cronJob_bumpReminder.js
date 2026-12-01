@@ -13,7 +13,7 @@ function startJob(client) {
   }
   bumpReminderJob = cron.schedule('* * * * *', async function () {
     const guilds = await client.guilds.cache;
-    for (const guild of guilds) {
+    for (const guild of guilds.values()) {
       const guildId = guild.id;
       const query = {
         guildId: guildId,
