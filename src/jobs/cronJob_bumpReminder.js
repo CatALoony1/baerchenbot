@@ -60,36 +60,26 @@ function startJob(client) {
               let txt = confCache.get(guildId).get('BUMPREM_TXT');
               let header = confCache.get(guildId).get('BUMPREM_HEADER');
               let ping = confCache.get(guildId).get('BUMPREM_PING');
-              if (txt && !header && !gif && !ping) {
-                await targetChannel.send(
-                  txt.replaceAll('[userPing]', `<@${newMember.id}>`),
-                );
+              const bump = new EmbedBuilder().setColor(0x0033cc);
+              if (header && header.trim().length > 0) {
+                bump.setTitle(header);
+              }
+              if (txt && txt.trim().length > 0) {
+                bump.setDescription(txt);
+              }
+              if (gifUrl) {
+                bump.setImage(gifUrl);
+              }
+              if (ping && ping.length > 0) {
+                await targetChannel.send({
+                  content: `<@&${ping}>`,
+                  embeds: [bump],
+                });
               } else {
-                const bump = new EmbedBuilder().setColor(0x0033cc);
-                if (header && header.trim().length > 0) {
-                  bump.setTitle(
-                    header.replaceAll('[userPing]', `<@${newMember.id}>`),
-                  );
-                }
-                if (txt && txt.trim().length > 0) {
-                  bump.setDescription(
-                    txt.replaceAll('[userPing]', `<@${newMember.id}>`),
-                  );
-                }
-                if (gifUrl) {
-                  bump.setImage(gifUrl);
-                }
-                if (ping && ping.length > 0) {
-                  await targetChannel.send({
-                    content: `<@&${ping}>`,
-                    embeds: [bump],
-                  });
-                } else {
-                  await targetChannel.send({
-                    content: content,
-                    embeds: [bump],
-                  });
-                }
+                await targetChannel.send({
+                  content: content,
+                  embeds: [bump],
+                });
               }
               console.log('Bump reminded');
               bumpEntry.remindedId = message.id;
