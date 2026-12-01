@@ -63,5 +63,6 @@ jobs:
               --name baerchenbot-container \
               --network="host" \
               --restart unless-stopped \
+              -e TZ=Europe/Berlin \
               --env-file .env \
               baerchenbot-live
