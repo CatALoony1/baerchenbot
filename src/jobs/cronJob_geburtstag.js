@@ -171,10 +171,6 @@ async function jobFunction(client) {
                   );
                 });
               }
-              console.log(serverConfCache.get(guild.id));
-              console.log(
-                serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID'),
-              );
               if (
                 serverConfCache.get(guild.id) &&
                 serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID') &&
@@ -184,13 +180,17 @@ async function jobFunction(client) {
                 const role = guild.roles.cache.get(
                   serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID'),
                 );
-                console.log(role);
                 await member.roles.add(role);
                 const conf = await Config.findOne({
                   guildId: guild.id,
                   key: 'GEBURTSTAG_ACTIVE',
                 });
                 if (!conf) {
+                  conf = new Config({
+                    guildId: guild.id,
+                    key: 'GEBURTSTAG_ACTIVE',
+                    value: member.user.id,
+                  });
                 } else {
                   if ((conf.value = '')) {
                     conf.value = member.user.id;
@@ -198,6 +198,7 @@ async function jobFunction(client) {
                     conf.value = `${conf.value},${member.user.id}`;
                   }
                 }
+                await conf.save();
                 refreshConf = true;
               }
             }
