@@ -41,7 +41,7 @@
     <form action="/levelsystem/save" method="POST">
       <input type="hidden" name="guildId" value="<%= selectedServerId %>">
       <br />
-      <p>Platzhalter: [lvl], [userPing], [userName] (case-sensitive)</p>
+      <p>Platzhalter: [lvl], [userPing], [userName], [money] (case-sensitive)</p>
       <label for="text">Levelup-Nachricht:</label>
       <br />
       <textarea id="lvlupText" name="text" rows="5" cols="90" required><%= lvlsys.lvlUpTxt || '' %></textarea>
