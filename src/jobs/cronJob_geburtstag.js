@@ -17,7 +17,7 @@ function startJob(client) {
     console.log('Geburtstag-Job is already running.');
     return;
   }
-  geburtstagJob = cron.schedule('0 9 * * *', async function () {
+  geburtstagJob = cron.schedule('5 9 * * *', async function () {
     await jobFunction(client).catch((error) => {
       console.log(error);
     });
@@ -69,6 +69,16 @@ async function jobFunction(client) {
         }
       }
       console.log('Test1');
+      console.log(serverConfCache.get(guild.id));
+      console.log(serverConfCache.get(guild.id).get('ALLGEMEIN_ID'));
+      console.log(
+        (confCache.get(guild.id).get('BIRTH_HEADER') &&
+          confCache.get(guild.id).get('BIRTH_HEADER').length > 0) ||
+          (confCache.get(guild.id).get('BIRTH_GIF') &&
+            confCache.get(guild.id).get('BIRTH_GIF').length > 0) ||
+          (confCache.get(guild.id).get('BIRTH_TXT') &&
+            confCache.get(guild.id).get('BIRTH_TXT').length > 0),
+      );
       if (
         serverConfCache.get(guild.id) &&
         serverConfCache.get(guild.id).get('ALLGEMEIN_ID') &&
