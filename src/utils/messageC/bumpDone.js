@@ -11,10 +11,13 @@ const giveMoney = require('../giveMoney');
  * @returns
  */
 async function bumpDone(message) {
+try {
+console.log('bump done2');
   if (
     message.embeds[0] != null &&
     message.embeds[0].description.includes('Bump erfolgreich')
   ) {
+console.log('bump done3');
     const userid = message.interactionMetadata.user.id;
     const guildId = message.guild.id;
     const channel = message.channel;
@@ -94,7 +97,6 @@ async function bumpDone(message) {
     } else {
       messageToReact = message;
     }
-    try {
       const bumpEntry = await Bump.findOne(query);
       if (bumpEntry) {
         bumpEntry.endTime = Date.now() + 7200000;
@@ -118,10 +120,10 @@ async function bumpDone(message) {
         console.log('Bump entry created');
         messageToReact.react('⏰');
       }
-    } catch (error) {
-      messageToReact.reply('Fehler bei erstellen des Bump Reminders.');
+    
+  }
+} catch (error) {
       console.log(error);
     }
-  }
 }
 module.exports = bumpDone;
