@@ -23,6 +23,7 @@ const VoiceChannel = require('../../models/VoiceChannel');
 const removeMoney = require('../removeMoney.js');
 const giveMoney = require('../giveMoney.js');
 const getGifById = require('../getGifById.js');
+const { serverConfCache, confCache } = require('../data/cache');
 
 const hugTexts = [
   (author, target) => `${author} umarmt ${target} ganz fest! Awwww! ❤️`,
@@ -332,16 +333,16 @@ async function useItems(interaction, client) {
           content = `Möchtest du den obersten Platz aktivieren?`;
           break;
         }
-        case 'Blattläuse-Klau-Banane': {
+        case 'Klau-Banane': {
           const selectMenu = new UserSelectMenuBuilder()
             .setCustomId('useItem_BlattläuseKlauBanane_select')
             .setPlaceholder(
-              'Wähle einen Nutzer aus, dessen Blattläuse du klauen möchtest.',
+              `Wähle einen Nutzer aus, dessen ${confCache.get(interaction.guild.id).get('MONEY_NAME') || 'Geld'} du klauen möchtest.`,
             )
             .setMinValues(1)
             .setMaxValues(1);
           firstRow = new ActionRowBuilder().addComponents(selectMenu);
-          content = `Wähle einen Nutzer aus, dessen Blattläuse du klauen möchtest.`;
+          content = `Wähle einen Nutzer aus, dessen ${confCache.get(interaction.guild.id).get('MONEY_NAME') || 'Geld'} du klauen möchtest.`;
           break;
         }
         case 'Schuldschein': {
@@ -404,6 +405,7 @@ async function useItemTier(interaction) {
     const tierart = interaction.values[0];
     const user = await GameUser.findOne({
       userId: interaction.user.id,
+      guildId: interaction.guild.id,
     }).populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
@@ -513,11 +515,15 @@ async function useItemTier(interaction) {
     }
     const user = await GameUser.findOne({
       userId: interaction.user.id,
+      guildId: interaction.guild.id,
     }).populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
     });
-    const targetUser = await GameUser.findOne({ userId: targetUserId });
+    const targetUser = await GameUser.findOne({
+      userId: targetUserId,
+      guildId: interaction.guild.id,
+    });
     const randomTierOhneBesitzer = await getRandomTier(tierart);
     if (randomTierOhneBesitzer.length === 0) {
       await interaction.update({
@@ -642,9 +648,13 @@ async function getRandomTier(tierartName) {
 
 async function useItemFarbrolle(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  const user = await GameUser.findOne({ userId: interaction.user.id }).populate(
-    { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-  );
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  }).populate({
+    path: 'inventar',
+    populate: { path: 'items.item', model: 'Items' },
+  });
   const itemId = user.inventar.items.findIndex(
     (item) => item.item.name === 'Farbrolle',
   );
@@ -665,12 +675,21 @@ async function useItemFarbrolle(interaction) {
   const rolename = interaction.fields.getTextInputValue(
     'useItem_farbrolle_name',
   );
-  let targetChannel =
-    interaction.guild.channels.cache.get(process.env.ADMIN_C_ID) ||
-    (await interaction.guild.channels.fetch(process.env.ADMIN_C_ID));
-  await targetChannel.send(
-    `${interaction.member} hat die Farbrolle **${rolename}** mit der Farbe **${color}** gekauft! Bitte erstellen!`,
-  );
+  if (
+    serverConfCache.get(interaction.guild.id) &&
+    serverConfCache.get(interaction.guild.id).get('ADMIN_C_ID')
+  ) {
+    let targetChannel =
+      interaction.guild.channels.cache.get(
+        serverConfCache.get(interaction.guild.id).get('ADMIN_C_ID'),
+      ) ||
+      (await interaction.guild.channels.fetch(
+        serverConfCache.get(interaction.guild.id).get('ADMIN_C_ID'),
+      ));
+    await targetChannel.send(
+      `${interaction.member} hat die Farbrolle **${rolename}** mit der Farbe **${color}** gekauft! Bitte erstellen!`,
+    );
+  }
   await interaction.editReply({
     content: `Die Farbrolle **${rolename}** mit der Farbe **${color}** wurde erfolgreich an die Admins weitergeleitet!`,
     flags: MessageFlags.Ephemeral,
@@ -679,9 +698,13 @@ async function useItemFarbrolle(interaction) {
 
 async function useItemVoiceChannel(interaction, client) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  const user = await GameUser.findOne({ userId: interaction.user.id }).populate(
-    { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-  );
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  }).populate({
+    path: 'inventar',
+    populate: { path: 'items.item', model: 'Items' },
+  });
   const itemId = user.inventar.items.findIndex(
     (item) => item.item.name === 'Voicechannel',
   );
@@ -701,34 +724,40 @@ async function useItemVoiceChannel(interaction, client) {
   const channelname = interaction.fields.getTextInputValue(
     'useItem_voicechannel_name',
   );
-
-  const kategorie = await client.channels.fetch(process.env.PERMANENT_VOICE_ID);
-  const channel = await kategorie.children.create({
-    name: channelname,
-    type: ChannelType.GuildVoice,
-    permissionOverwrites: [
-      {
-        id: interaction.user.id,
-        allow: [
-          PermissionsBitField.Flags.ManageChannels,
-          PermissionsBitField.Flags.ManageRoles,
-        ],
-      },
-    ],
-  });
-  const newVoiceChannel = new VoiceChannel({
-    name: channelname,
-    permanent: true,
-    guildId: interaction.guild.id,
-    channelId: channel.id,
-    creationTime: Date.now(),
-    nutzer: 0,
-    userId: interaction.user.id,
-  });
-  await newVoiceChannel.save().catch((e) => {
-    console.log(`Error saving updated VoiceChannel ${e}`);
-    return;
-  });
+  if (
+    serverConfCache.get(interaction.guild.id) &&
+    serverConfCache.get(interaction.guild.id).get('PERMANENT_VOICE_ID')
+  ) {
+    const kategorie = await client.channels.fetch(
+      serverConfCache.get(interaction.guild.id).get('PERMANENT_VOICE_ID'),
+    );
+    const channel = await kategorie.children.create({
+      name: channelname,
+      type: ChannelType.GuildVoice,
+      permissionOverwrites: [
+        {
+          id: interaction.user.id,
+          allow: [
+            PermissionsBitField.Flags.ManageChannels,
+            PermissionsBitField.Flags.ManageRoles,
+          ],
+        },
+      ],
+    });
+    const newVoiceChannel = new VoiceChannel({
+      name: channelname,
+      permanent: true,
+      guildId: interaction.guild.id,
+      channelId: channel.id,
+      creationTime: Date.now(),
+      nutzer: 0,
+      userId: interaction.user.id,
+    });
+    await newVoiceChannel.save().catch((e) => {
+      console.log(`Error saving updated VoiceChannel ${e}`);
+      return;
+    });
+  }
   await interaction.editReply({
     content: `Der Voicechannel **${channelname}** wurde erfolgreich erstellt.`,
     flags: MessageFlags.Ephemeral,
@@ -737,9 +766,13 @@ async function useItemVoiceChannel(interaction, client) {
 
 async function useItemRolleNamensliste(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  const user = await GameUser.findOne({ userId: interaction.user.id }).populate(
-    { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-  );
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  }).populate({
+    path: 'inventar',
+    populate: { path: 'items.item', model: 'Items' },
+  });
   const itemId = user.inventar.items.findIndex(
     (item) => item.item.name === 'Rolle (Namensliste)',
   );
@@ -759,12 +792,21 @@ async function useItemRolleNamensliste(interaction) {
   const channelname = interaction.fields.getTextInputValue(
     'useItem_rolleNamensliste_name',
   );
-  let targetChannel =
-    interaction.guild.channels.cache.get(process.env.ADMIN_C_ID) ||
-    (await interaction.guild.channels.fetch(process.env.ADMIN_C_ID));
-  await targetChannel.send(
-    `${interaction.member} hat die Rolle (Namensliste) **${channelname}** gekauft! Bitte erstellen!`,
-  );
+  if (
+    serverConfCache.get(interaction.guild.id) &&
+    serverConfCache.get(interaction.guild.id).get('ADMIN_C_ID')
+  ) {
+    let targetChannel =
+      interaction.guild.channels.cache.get(
+        serverConfCache.get(interaction.guild.id).get('ADMIN_C_ID'),
+      ) ||
+      (await interaction.guild.channels.fetch(
+        serverConfCache.get(interaction.guild.id).get('ADMIN_C_ID'),
+      ));
+    await targetChannel.send(
+      `${interaction.member} hat die Rolle (Namensliste) **${channelname}** gekauft! Bitte erstellen!`,
+    );
+  }
   await interaction.editReply({
     content: `Die Rolle (Namensliste) **${channelname}** wurde erfolgreich an die Admins weitergeleitet!`,
     flags: MessageFlags.Ephemeral,
@@ -772,9 +814,13 @@ async function useItemRolleNamensliste(interaction) {
 }
 
 async function useItemDoppelteXp(interaction) {
-  const user = await GameUser.findOne({ userId: interaction.user.id }).populate(
-    { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-  );
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  }).populate({
+    path: 'inventar',
+    populate: { path: 'items.item', model: 'Items' },
+  });
   const itemId = user.inventar.items.findIndex(
     (item) => item.item.name === 'Doppelte XP',
   );
@@ -834,17 +880,26 @@ async function useItemDoppelteXp(interaction) {
       itemType: 'Doppelte XP',
     });
   }
-  const targetChannel =
-    interaction.guild.channels.cache.get(process.env.ALLGEMEIN_ID) ||
-    (await interaction.guild.channels.fetch(process.env.ALLGEMEIN_ID));
-  if (alreadyActive) {
-    await targetChannel.send(
-      `${interaction.user} hat Doppelte XP um 3 Stunde verlängert!`,
-    );
-  } else {
-    await targetChannel.send(
-      `${interaction.user} hat Doppelte XP aktiviert! Alle erhalten nun doppelte XP für 3 Stunde.`,
-    );
+  if (
+    serverConfCache.get(interaction.guild.id) &&
+    serverConfCache.get(interaction.guild.id).get('ALLGEMEIN_ID')
+  ) {
+    const targetChannel =
+      interaction.guild.channels.cache.get(
+        serverConfCache.get(interaction.guild.id).get('ALLGEMEIN_ID'),
+      ) ||
+      (await interaction.guild.channels.fetch(
+        serverConfCache.get(interaction.guild.id).get('ALLGEMEIN_ID'),
+      ));
+    if (alreadyActive) {
+      await targetChannel.send(
+        `${interaction.user} hat Doppelte XP um 3 Stunde verlängert!`,
+      );
+    } else {
+      await targetChannel.send(
+        `${interaction.user} hat Doppelte XP aktiviert! Alle erhalten nun doppelte XP für 3 Stunde.`,
+      );
+    }
   }
 }
 
@@ -860,9 +915,13 @@ async function useItemObersterPlatz(interaction) {
     });
     return;
   }
-  const user = await GameUser.findOne({ userId: interaction.user.id }).populate(
-    { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-  );
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  }).populate({
+    path: 'inventar',
+    populate: { path: 'items.item', model: 'Items' },
+  });
   const itemId = user.inventar.items.findIndex(
     (item) => item.item.name === 'Oberster Platz',
   );
@@ -909,7 +968,10 @@ async function useItemObersterPlatz(interaction) {
 }
 
 async function useItemBankkontoUpgrade(interaction) {
-  const user = await GameUser.findOne({ userId: interaction.user.id })
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  })
     .populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
@@ -947,7 +1009,10 @@ function getRandom(min, max) {
 }
 
 async function useItemUmarmung(interaction) {
-  const user = await GameUser.findOne({ userId: interaction.user.id })
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  })
     .populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
@@ -990,7 +1055,10 @@ async function useItemUmarmung(interaction) {
 }
 
 async function useItemKuss(interaction) {
-  const user = await GameUser.findOne({ userId: interaction.user.id })
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  })
     .populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
@@ -1061,6 +1129,7 @@ async function useItemBombe(interaction) {
     const targetUserId = interaction.customId.split('_')[4];
     const user = await GameUser.findOne({
       userId: interaction.user.id,
+      guildId: interaction.guild.id,
     }).populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
@@ -1150,14 +1219,17 @@ async function useItemBombe(interaction) {
         beweiseButton,
       );
       await interaction.update({
-        content: `Die Bombe wurde erfolgreich entschärft! Du kannst nun entscheiden, ob du sie nach Blattläusen durchsuchen oder Beweise sichern möchtest.`,
+        content: `Die Bombe wurde erfolgreich entschärft! Du kannst nun entscheiden, ob du sie nach ${confCache.get(interaction.guild.id).get('MONEY_NAME') || 'Geld'} durchsuchen oder Beweise sichern möchtest.`,
         components: [row],
       });
       activeItem.extras = 'defused';
       await activeItem.save();
       return;
     } else {
-      const amount = getRandom(20000, 40000);
+      const amount = getRandom(
+        Number(confCache.get(interaction.guild.id).get('BOMB_EX_MIN')),
+        Number(confCache.get(interaction.guild.id).get('BOMB_EX_MAX')),
+      );
       await removeMoney(interaction.member, amount);
       const gifUrl = await getGifById('mZryFzM65MtpJ5fOMj');
       if (!gifUrl.includes('http')) {
@@ -1165,7 +1237,7 @@ async function useItemBombe(interaction) {
         return;
       }
       await interaction.update({
-        content: `Bei <@${interaction.user.id}> ist eine Bombe explodiert! **${amount}** Blattläuse sind verpufft!`,
+        content: `Bei <@${interaction.user.id}> ist eine Bombe explodiert! **${amount}** ${confCache.get(interaction.guild.id).get('MONEY_NAME') || 'Geld'} sind verpufft!`,
         files: [gifUrl],
         components: [],
       });
@@ -1183,10 +1255,13 @@ async function useItemBombe(interaction) {
       });
       return;
     }
-    const amount = getRandom(10000, 20000);
+    const amount = getRandom(
+      Number(confCache.get(interaction.guild.id).get('BOMB_DEF_MIN')),
+      Number(confCache.get(interaction.guild.id).get('BOMB_DEF_MAX')),
+    );
     await giveMoney(interaction.member, amount);
     await interaction.update({
-      content: `Du hast die Bombe durchsucht und **${amount}** Blattläuse gefunden!`,
+      content: `Du hast die Bombe durchsucht und **${amount}** ${confCache.get(interaction.guild.id).get('MONEY_NAME') || 'Geld'} gefunden!`,
       components: [],
       files: [],
     });
@@ -1226,11 +1301,15 @@ async function useItemBlattläuseKlauBanane(interaction) {
     });
     return;
   }
-  const user = await GameUser.findOne({ userId: interaction.user.id }).populate(
-    { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-  );
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  }).populate({
+    path: 'inventar',
+    populate: { path: 'items.item', model: 'Items' },
+  });
   const itemId = user.inventar.items.findIndex(
-    (item) => item.item.name === 'Blattläuse-Klau-Banane',
+    (item) => item.item.name === 'Klau-Banane',
   );
   if (user.inventar.items[itemId].quantity > 1) {
     user.inventar.items[itemId].quantity -= 1;
@@ -1238,7 +1317,7 @@ async function useItemBlattläuseKlauBanane(interaction) {
     user.inventar.items.splice(itemId, 1);
   } else {
     await interaction.update({
-      content: 'Du hast keine Blattläuse Klau Banane in deinem Inventar!',
+      content: `Du hast keine ${confCache.get(interaction.guild.id).get('MONEY_NAME') || 'Geld'} Klau Banane in deinem Inventar!`,
       components: [],
       flags: MessageFlags.Ephemeral,
     });
@@ -1246,7 +1325,10 @@ async function useItemBlattläuseKlauBanane(interaction) {
   }
   await user.inventar.save();
   const channel = interaction.channel;
-  const amout = getRandom(10000, 30000);
+  const amout = getRandom(
+    Number(confCache.get(interaction.guild.id).get('KLAU_BANANE_MIN')),
+    Number(confCache.get(interaction.guild.id).get('KLAU_BANANE_MAX')),
+  );
   await removeMoney(targetMemberObject, amout);
   await giveMoney(interaction.member, amout);
   await interaction.update({
@@ -1255,15 +1337,19 @@ async function useItemBlattläuseKlauBanane(interaction) {
     flags: MessageFlags.Ephemeral,
   });
   await channel.send({
-    content: `<@${interaction.user.id}> warf eine Blattläuse-Klau-Banane auf <@${targetUserId}> und klaute **${amout}** Blattläuse!`,
+    content: `<@${interaction.user.id}> warf eine Klau-Banane auf <@${targetUserId}> und klaute **${amout}** ${confCache.get(interaction.guild.id).get('MONEY_NAME') || 'Geld'}!`,
   });
 }
 
 async function useItemSchuldschein(interaction) {
   const targetUserId = interaction.values[0];
-  const user = await GameUser.findOne({ userId: interaction.user.id }).populate(
-    { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-  );
+  const user = await GameUser.findOne({
+    userId: interaction.user.id,
+    guildId: interaction.guild.id,
+  }).populate({
+    path: 'inventar',
+    populate: { path: 'items.item', model: 'Items' },
+  });
   const itemId = user.inventar.items.findIndex(
     (item) => item.item.name === 'Schuldschein',
   );
@@ -1323,6 +1409,7 @@ async function useItemKeks(interaction) {
     if (selectedAction == 'essen') {
       const user = await GameUser.findOne({
         userId: interaction.user.id,
+        guildId: interaction.guild.id,
       }).populate({
         path: 'inventar',
         populate: { path: 'items.item', model: 'Items' },
@@ -1378,6 +1465,7 @@ async function useItemKeks(interaction) {
     const targetUserId = interaction.values[0];
     const user = await GameUser.findOne({
       userId: interaction.user.id,
+      guildId: interaction.guild.id,
     }).populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
@@ -1429,9 +1517,13 @@ async function useItemKeks(interaction) {
       });
       return;
     }
-    const otheruser = await GameUser.findOne({ userId: targetUserId }).populate(
-      { path: 'inventar', populate: { path: 'items.item', model: 'Items' } },
-    );
+    const otheruser = await GameUser.findOne({
+      userId: targetUserId,
+      guildId: interaction.guild.id,
+    }).populate({
+      path: 'inventar',
+      populate: { path: 'items.item', model: 'Items' },
+    });
     if (!otheruser || !otheruser.inventar) {
       await interaction.update({
         content:
@@ -1443,6 +1535,7 @@ async function useItemKeks(interaction) {
     }
     const user = await GameUser.findOne({
       userId: interaction.user.id,
+      guildId: interaction.guild.id,
     }).populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },
@@ -1463,7 +1556,10 @@ async function useItemKeks(interaction) {
       return;
     }
     await user.inventar.save();
-    const item = await Items.findOne({ name: 'Keks' });
+    const item = await Items.findOne({
+      name: 'Keks',
+      guildId: interaction.guild.id,
+    });
     const itemIndex = otheruser.inventar.items.findIndex((inventarItem) =>
       inventarItem.item.equals(item._id),
     );
@@ -1488,6 +1584,7 @@ async function useItemKeks(interaction) {
     const amount = parseInt(interaction.values[0]);
     const user = await GameUser.findOne({
       userId: interaction.user.id,
+      guildId: interaction.guild.id,
     }).populate({
       path: 'inventar',
       populate: { path: 'items.item', model: 'Items' },

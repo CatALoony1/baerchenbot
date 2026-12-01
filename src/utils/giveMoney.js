@@ -1,6 +1,7 @@
 const GameUser = require('../models/GameUser.js');
 const Bankkonten = require('../models/Bankkonten.js');
 const Inventar = require('../models/Inventar.js');
+const { confCache, serverConfCache } = require('./data/cache');
 
 async function giveMoney(member, money, quizadded = false, daily = false) {
   const query = {
@@ -10,22 +11,26 @@ async function giveMoney(member, money, quizadded = false, daily = false) {
   try {
     const user = await GameUser.findOne(query).populate('bankkonto');
     if (user) {
-      if (quizadded) {
-        if (user.quizadded > 0 && user.quizadded <= 10) {
-          money = money + user.quizadded * 100;
-        } else if (user.quizadded > 10 && user.quizadded <= 30) {
-          money = money + user.quizadded * 50;
-        } else if (user.quizadded > 30 && user.quizadded <= 100) {
-          money = money + user.quizadded * 20;
-        } else if (user.quizadded > 100) {
-          money = money + user.quizadded * 10;
-        }
-      }
-      if (member.roles.cache.some((role) => role.name === 'Bumper')) {
-        money = Math.ceil(money * 1.15);
-      }
-      if (member.roles.cache.some((role) => role.name === 'Server Booster')) {
-        money = Math.ceil(money * 1.15);
+      if (
+        confCache.get(member.guild.id) &&
+        serverConfCache.get(member.guild.id) &&
+        confCache.get(member.guild.id).get('MONEY_BOOSTER_PERC') &&
+        Number(confCache.get(member.guild.id).get('MONEY_BOOSTER_PERC')) > 0 &&
+        serverConfCache.get(member.guild.id).get('BOOSTER_ROLE_ID') &&
+        member.roles.cache.some(
+          (role) =>
+            role.id ===
+            serverConfCache.get(member.guild.id).get('BOOSTER_ROLE_ID'),
+        )
+      ) {
+        money = Math.ceil(
+          money *
+            ((100 +
+              Number(
+                confCache.get(member.guild.id).get('MONEY_BOOSTER_PERC'),
+              )) /
+              100),
+        );
       }
       if (daily) {
         user.daily = new Date();

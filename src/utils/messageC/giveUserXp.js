@@ -1,12 +1,7 @@
 const { Message } = require('discord.js');
 const giveXP = require('../giveXP');
 const cooldowns = new Set();
-
-function getRandomXp(min, max) {
-  min = Math.ceil(min);
-  max = Math.floor(max);
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+const { confCache } = require('../data/cache');
 
 /**
  *
@@ -17,8 +12,37 @@ async function giveUserXp(message) {
   if (cooldowns.has(message.author.id)) {
     return;
   }
-  const xpToGive = getRandomXp(5, 15);
-  await giveXP(message.member, xpToGive, message.channel, true);
+  let bonusXp = 0;
+  if (
+    message.attachments.size > 0 &&
+    confCache.get(message.guild.id)?.get('LVL_BONUS_XP_BILD')
+  ) {
+    for (const attachment of message.attachments.values()) {
+      if (
+        attachment.contentType &&
+        (attachment.contentType.startsWith('image/') ||
+          attachment.contentType.startsWith('video/'))
+      ) {
+        bonusXp +=
+          Number(confCache.get(message.guild.id)?.get('LVL_BONUS_XP_BILD')) ||
+          0;
+        break;
+      }
+    }
+  }
+  if (
+    confCache.get(message.guild.id) &&
+    confCache.get(message.guild.id).get('LVL_BONUS_XP_NACHRICHT') &&
+    confCache.get(message.guild.id).get('LVL_BONUS_XP_ZEICHEN') &&
+    Number(confCache.get(message.guild.id).get('LVL_BONUS_XP_ZEICHEN')) > 0 &&
+    message.content.length >=
+      Number(confCache.get(message.guild.id).get('LVL_BONUS_XP_ZEICHEN'))
+  ) {
+    bonusXp += Number(
+      confCache.get(message.guild.id).get('LVL_BONUS_XP_NACHRICHT'),
+    );
+  }
+  await giveXP(message.member, message.channel, true, bonusXp);
   cooldowns.add(message.author.id);
   setTimeout(() => {
     cooldowns.delete(message.author.id);

@@ -15,6 +15,7 @@ async function getGifById(gifId) {
       const gifUrl = data.data.images.original.url;
       return gifUrl;
     } else {
+      console.log('Kein GIF gefunden.');
       return 'Kein GIF gefunden.';
     }
   } catch (error) {

@@ -1,6 +1,5 @@
 const cron = require('node-cron');
 const Level = require('../models/Level');
-require('dotenv').config();
 
 let monthlyXpJob = null;
 
@@ -11,17 +10,20 @@ function startJob(client) {
   }
   monthlyXpJob = cron.schedule('0 0 1 * *', async function () {
     console.log('Started deleting monthly XP');
-    try {
-      const fetchedLevel = await Level.find({
-        guildId: process.env.GUILD_ID,
-      });
-      fetchedLevel.forEach(async (level) => {
-        level.lastmonth = level.thismonth;
-        level.thismonth = 0;
-        await level.save();
-      });
-    } catch (error) {
-      console.log(error);
+    const guilds = await client.guilds.cache;
+    for (const guild of guilds.values()) {
+      try {
+        const fetchedLevel = await Level.find({
+          guildId: guild.id,
+        });
+        fetchedLevel.forEach(async (level) => {
+          level.lastmonth = level.thismonth;
+          level.thismonth = 0;
+          await level.save();
+        });
+      } catch (error) {
+        console.log(error);
+      }
     }
     console.log('Finished deleting monthly XP');
   });

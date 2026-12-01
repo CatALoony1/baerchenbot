@@ -12,13 +12,9 @@ const itemsSchema = new Schema({
     type: Number,
     required: true,
   },
-  boostOnly: {
-    type: Boolean,
-    default: false,
-  },
-  available: {
-    type: Boolean,
-    default: true,
+  guildId: {
+    type: String,
+    required: true,
   },
 });
 

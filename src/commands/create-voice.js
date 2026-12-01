@@ -31,7 +31,8 @@ module.exports = {
     console.log(
       `SlashCommand ${interaction.commandName} was executed by user ${interaction.member.user.tag}`,
     );
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await interaction.reply('Deaktiviert- in Überarbeitung');
+    /*await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const amount = interaction.options.get('amount').value;
     const name = interaction.user.username + 's Voicechannel';
     const query = {
@@ -91,6 +92,6 @@ module.exports = {
       }
     } catch (error) {
       console.log(error);
-    }
+    }*/
   },
 };

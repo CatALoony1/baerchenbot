@@ -3,6 +3,7 @@ require('dotenv').config();
 module.exports = {
   once: true,
   run: async () => {
+    console.log('Connecting to DB...');
     try {
       mongoose.set('strictQuery', false);
       mongoose.set('debug', (collectionName, method, query, doc) => {
@@ -16,6 +17,7 @@ module.exports = {
       console.log('Connected to DB.');
     } catch (err) {
       console.log(`ERROR: ${err}`);
+      process.exit(1);
     }
   },
 };

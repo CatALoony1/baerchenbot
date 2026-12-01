@@ -1,6 +1,5 @@
-const { ActivityType, Client } = require('discord.js');
+const { ActivityType } = require('discord.js');
 const cron = require('node-cron');
-require('dotenv').config();
 let status = [
   /*
   {
@@ -40,48 +39,12 @@ let status = [
       type: ActivityType.Competing
     }], status: 'dnd'
   }, 
-  
-    {
-    activities: [
-      {
-        name: 'alleine',
-        type: ActivityType.Playing,
-      },
-    ],
-    status: 'online',
-  },
-  {
-    activities: [
-      {
-        name: 'dir',
-        type: ActivityType.Listening,
-      },
-    ],
-    status: 'idle',
-  },
-  {
-    activities: [
-      {
-        name: 'in die Ferne',
-        type: ActivityType.Watching,
-      },
-    ],
-    status: 'online',
-  },
-  {
-    activities: [
-      {
-        name: 'mit deinen Gefühlen',
-        type: ActivityType.Playing,
-      },
-    ],
-    status: 'online',
-  },
+
   */
   {
     activities: [
       {
-        name: 'Erhöht die Preise',
+        name: 'erhöht die Preise',
         type: ActivityType.Custom,
       },
     ],
@@ -90,7 +53,7 @@ let status = [
   {
     activities: [
       {
-        name: 'Wartet auf das Essen',
+        name: 'wartet auf das Essen',
         type: ActivityType.Custom,
       },
     ],
@@ -99,7 +62,70 @@ let status = [
   {
     activities: [
       {
-        name: 'Schläft...',
+        name: 'schläft...',
+        type: ActivityType.Custom,
+      },
+    ],
+    status: 'idle',
+  },
+  {
+    activities: [
+      {
+        name: 'erobert die Weltherrschaft',
+        type: ActivityType.Custom,
+      },
+    ],
+    status: 'online',
+  },
+  {
+    activities: [
+      {
+        name: 'sieht Jonas beim Arbeiten zu',
+        type: ActivityType.Custom,
+      },
+    ],
+    status: 'idle',
+  },
+  {
+    activities: [
+      {
+        name: 'schaut zu viel Anime',
+        type: ActivityType.Custom,
+      },
+    ],
+    status: 'online',
+  },
+  {
+    activities: [
+      {
+        name: 'macht ein Kaffeepäuschen',
+        type: ActivityType.Custom,
+      },
+    ],
+    status: 'dnd',
+  },
+  {
+    activities: [
+      {
+        name: 'buddelt ein Loch',
+        type: ActivityType.Custom,
+      },
+    ],
+    status: 'online',
+  },
+  {
+    activities: [
+      {
+        name: 'auf der Suche nach Honig',
+        type: ActivityType.Custom,
+      },
+    ],
+    status: 'online',
+  },
+  {
+    activities: [
+      {
+        name: 'zählt Schäfchen',
         type: ActivityType.Custom,
       },
     ],
@@ -120,7 +146,7 @@ function startJob(client) {
     console.log('CustomStatus-Job is already running.');
     return;
   }
-  customStatusJob = cron.schedule('* * * * *', async function () {
+  customStatusJob = cron.schedule('0 * * * *', async function () {
     //30sec
     try {
       await client.user.setPresence(status[getRandom(0, status.length - 1)]);

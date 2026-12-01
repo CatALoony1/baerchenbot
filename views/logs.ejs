@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Bot Logs</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!--Skript ausführen, welches überprüft was voreingestellt ist-->
+  <%- include('partials/darkmode-script') %>
+</head>
+
+<body>
+  <%- include('partials/sidebar', {guildIds: guildIds}) %>
+  <div class="logs-main main">
+    <h1 class=" header-botlogs page-header">Bot Logs</h1>
+    <label for="logSelect">Log-Datei wählen: </label>
+    <select id="logSelect" onchange="changeLogFile(this.value)">
+      <% logFiles.forEach(function(file) { %>
+      <option value="<%= file %>" <%= file === selectedFile ? 'selected' : '' %>>
+        <%= file %>
+      </option>
+      <% }); %>
+    </select>
+    <br />
+    <div class="log-container" id="logBox"><%= logData %></div>
+    <script>
+      const logBox = document.getElementById('logBox');
+      logBox.scrollTop = logBox.scrollHeight;
+
+      function changeLogFile(filename) {
+        window.location.href = `/logs?file=${encodeURIComponent(filename)}`;
+      }
+    </script>
+  </div>
+</body>
+
+</html>

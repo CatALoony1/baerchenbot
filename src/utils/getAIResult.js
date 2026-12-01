@@ -7,13 +7,11 @@ async function getAIResult(prompt, sysInstruction) {
   let response = null;
   try {
     console.log(`AI-Input:${prompt}`);
-
     response = await genAI.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       config: {
         systemInstruction: sysInstruction,
-        tools: [{ googleSearch: {} }],
         maxOutputTokens: 490,
         candidateCount: 1,
       },

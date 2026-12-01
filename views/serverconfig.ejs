@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Datenbank - Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!--Skript ausführen, welches überprüft was voreingestellt ist-->
+  <%- include('partials/darkmode-script') %>
+  <script src="https://unpkg.com/@giphy/js-fetch-api/dist/giphy-js-fetch-api.bundle.js"></script>
+  <script src="https://unpkg.com/@giphy/js-components/dist/giphy-js-components.bundle.js"></script>
+</head>
+
+<body>
+  <%- include('partials/sidebar', {guildIds: guildIds}) %>
+  <div class="srv-cfg-main main">
+    <h1 class="header-serverkonfiguration page-header">Serverkonfiguration</h1>
+    <% if (error) { %>
+    <div class="error-box">
+      <strong>Fehler:</strong>
+      <%= error %>
+    </div>
+    <% } %>
+    <form action="/serverconfig" method="GET">
+      <label for="serverId">Wähle einen Server:</label>
+      <select name="serverId" id="serverId" onchange="this.form.submit()">
+        <option value="" disabled <%= !selectedServerId ? 'selected' : '' %>>-- Bitte wählen --</option>
+        <% servers.forEach(function(server, index) { %>
+        <% 
+        const isSelected = selectedServerId 
+          ? server.id === selectedServerId 
+          : index === 0; 
+      %>
+        <option value="<%= server.id %>" <%= isSelected ? 'selected' : '' %>>
+          <%= server.name %>
+        </option>
+        <% }); %>
+      </select>
+    </form>
+
+    <br>
+    <hr>
+    <br>
+
+    <% if (selectedServerId && alleRollen.length > 0 ) { %>
+    <h2>Gefundene Einträge:</h2>
+    <table border="1" cellpadding="5">
+      <thead>
+        <tr>
+          <th>Funktion</th>
+          <th>Variable</th>
+          <th>Kanal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><%= uses.MITGLIED_ROLE_ID %></td>
+          <td>MITGLIED_ROLE_ID</td>
+          <td>
+            <form action="/serverconfig/change-member-role" method="POST">
+              <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+              <input type="hidden" name="variableName" value="MITGLIED_ROLE_ID">
+
+              <select name="newMemberRole" onchange="this.form.submit()">
+                <% const hasSelectedValue = typeof defaultRole !== 'undefined' && defaultRole && defaultRole[0]; %>
+
+                <option value="" disabled <%= !hasSelectedValue ? 'selected' : '' %> hidden>
+                  -- Bitte Rolle auswählen --
+                </option>
+
+                <% alleRollen.forEach(function(role) { %>
+                <option value="<%= role.id %>" <%= hasSelectedValue && role.id === defaultRole[0] ? 'selected' : '' %>>
+                  <%= role.name %>
+                </option>
+
+                <% }); %>
+              </select>
+            </form>
+          </td>
+        </tr>
+        <tr>
+          <td><%= uses.NEWMEMBER_ROLE_ID %></td>
+          <td>NEWMEMBER_ROLE_ID</td>
+          <td>
+            <form action="/serverconfig/change-member-role" method="POST">
+              <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+              <input type="hidden" name="variableName" value="NEWMEMBER_ROLE_ID">
+
+              <select name="newMemberRole" onchange="this.form.submit()">
+                <% const hasSelectedValueNoTwo = typeof defaultRole !== 'undefined' && defaultRole && defaultRole[1]; %>
+
+                <option value="" disabled <%= !hasSelectedValueNoTwo ? 'selected' : '' %> hidden>
+                  -- Bitte Rolle auswählen --
+                </option>
+
+                <% alleRollen.forEach(function(role) { %>
+                <option value="<%= role.id %>" <%= hasSelectedValueNoTwo && role.id === defaultRole[1] ? 'selected' : '' %>>
+                  <%= role.name %>
+                </option>
+                <% }); %>
+              </select>
+            </form>
+          </td>
+        </tr>
+        <tr>
+          <td><%= uses.MIDMEMBER_ROLE_ID %></td>
+          <td>MIDMEMBER_ROLE_ID</td>
+          <td>
+            <form action="/serverconfig/change-member-role" method="POST">
+              <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+              <input type="hidden" name="variableName" value="MIDMEMBER_ROLE_ID">
+              <select name="newMemberRole" onchange="this.form.submit()">
+                <% const hasSelectedValueAnother = typeof defaultRole !== 'undefined' && defaultRole && defaultRole[2]; %>
+
+                <option value="" disabled <%= !hasSelectedValueAnother ? 'selected' : '' %> hidden>
+                  -- Bitte Rolle auswählen --
+                </option>
+
+                <% alleRollen.forEach(function(role) { %>
+                <option value="<%= role.id %>" <%= hasSelectedValueAnother && role.id === defaultRole[2] ? 'selected' : '' %>>
+                  <%= role.name %>
+                </option>
+                <% }); %>
+              </select>
+            </form>
+          </td>
+        </tr>
+        <tr>
+          <td><%= uses.BOOSTER_ROLE_ID %></td>
+          <td>BOOSTER_ROLE_ID</td>
+          <td>
+            <form action="/serverconfig/change-member-role" method="POST">
+              <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+              <input type="hidden" name="variableName" value="BOOSTER_ROLE_ID">
+              <select name="newMemberRole" onchange="this.form.submit()">
+                <% const hasSelectedValueAnotherDrei = typeof defaultRole !== 'undefined' && defaultRole && defaultRole[3]; %>
+
+                <option value="" disabled <%= !hasSelectedValueAnotherDrei ? 'selected' : '' %> hidden>
+                  -- Bitte Rolle auswählen --
+                </option>
+
+                <% alleRollen.forEach(function(role) { %>
+                <option value="<%= role.id %>" <%= hasSelectedValueAnotherDrei && role.id === defaultRole[3] ? 'selected' : '' %>>
+                  <%= role.name %>
+                </option>
+                <% }); %>
+              </select>
+            </form>
+          </td>
+        </tr>
+        <tr>
+          <td><%= uses.GEBURTSTAG_ROLE_ID %></td>
+          <td>GEBURTSTAG_ROLE_ID</td>
+          <td>
+            <form action="/serverconfig/change-member-role" method="POST">
+              <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+              <input type="hidden" name="variableName" value="GEBURTSTAG_ROLE_ID">
+              <select name="newMemberRole" onchange="this.form.submit()">
+                <% const hasSelectedGeburtstagRole = typeof defaultRole !== 'undefined' && defaultRole && defaultRole[4]; %>
+
+                <option value="" disabled <%= !hasSelectedGeburtstagRole ? 'selected' : '' %> hidden>
+                  -- Bitte Rolle auswählen --
+                </option>
+
+                <% alleRollen.forEach(function(role) { %>
+                <option value="<%= role.id %>" <%= hasSelectedGeburtstagRole && role.id === defaultRole[4] ? 'selected' : '' %>>
+                  <%= role.name %>
+                </option>
+                <% }); %>
+              </select>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <% } %>
+    <br>
+    <p>Der Kanal für Regeln muss ausgewählt sein. (Auf der Seite von "Kanäle auswählen")</p>
+    <form action="/serverconfig/set-rule-secret" method="POST">
+      <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+      <label for="ruleQuestion">Frage zur Regelbestätigung:</label>
+      <input type="text" id="ruleQuestion" name="ruleQuestion" required value="<%= ruleQuestion || '' %>" />
+      <label for="ruleSecret">Lösungswort zur Regelbestätigung:</label>
+      <input type="text" id="ruleSecret" name="ruleSecret" maxlength="15" required value="<%= ruleSecret || '' %>" />
+      <button type="submit">Speichern</button>
+    </form>
+    <br>
+    <hr>
+    <br>
+    <p>Den Text am besten in Discord schreiben und hier per Copy&Paste einfügen, damit Pings funktionieren.</p>
+    <br>
+    <p>Möchtest du den Nutzer pingen, welcher die Benachrichtigung ausgelöst hat, so setze bitte [userPing] an der gewünschten Stelle als Platzhalter ein. Dies wird Serverseitig durch den User ersetzt.</p>
+    <br>
+    <img src="/images/embed_example.png" alt="Beispielbild" class="selected-gif-preview">
+    <br>
+    <details>
+      <summary>Willkommensnachricht konfigurieren</summary>
+      <form action="/serverconfig/message" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <input type="hidden" name="messageType" value="WELCOME">
+        <input type="hidden" name="giphyId" id="welcomeGifId" value="<%= (gifTextList.get('WELCOME') && gifTextList.get('WELCOME').gif) ? gifTextList.get('WELCOME').gif : '' %>">
+        <h3>Rolle Pingen</h3>
+        <select name="ping">
+          <option value="" <%= !pingselection.welcome ? 'selected' : '' %>></option>
+          <% alleRollen.forEach(function(role) { %>
+          <option value="<%= role.id %>" <%= pingselection.welcome && role.id === pingselection.welcome ? 'selected' : '' %>>
+            <%= role.name %>
+          </option>
+          <% }); %>
+        </select>
+        <h3>Willkommensnachricht-Titel:</h3>
+        <input type="text" id="welcomeHeader" name="header" value="<%= gifTextList.get('WELCOME')?.header || '' %>" />
+        <br>
+        <h3>Willkommensnachricht-Beschreibung:</h3>
+        <textarea id="welcomeText" name="text" rows="5" cols="90"><% if (gifTextList.get("WELCOME")) { %><%= gifTextList.get("WELCOME").text %><% } %></textarea>
+        <br><br><br>
+
+        <div id="welcomeGifPreview">
+          <% if (gifTextList.get("WELCOME") && gifTextList.get("WELCOME").gif !== '') { %>
+          <img class="selected-gif-preview" src="https://media.giphy.com/media/<%= gifTextList.get('WELCOME').gif %>/giphy.gif">
+          <% } %>
+        </div>
+
+        <button type="button" onclick="openGiphyModal('welcomeGifId', 'welcomeGifPreview')">
+          GIF auswählen / ändern
+        </button>
+        <button type="button" onclick="clearGif('welcomeGifId', 'welcomeGifPreview')">Gif entfernen</button>
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <hr>
+    <details>
+      <summary>Verabschiedungsnachricht konfigurieren</summary>
+      <form action="/serverconfig/message" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <input type="hidden" name="messageType" value="BYE">
+        <input type="hidden" name="giphyId" id="byeGifId" value="<%= (gifTextList.get('BYE') && gifTextList.get('BYE').gif) ? gifTextList.get('BYE').gif : '' %>">
+        <input type="hidden" name="ping" value="">
+        <h3>Verabschiedungsnachricht-Titel:</h3>
+        <input type="text" id="byeHeader" name="header" value="<%= gifTextList.get('BYE')?.header || '' %>" />
+        <br>
+        <h3>Verabschiedungsnachricht-Beschreibung:</h3>
+        <textarea id="byeText" name="text" rows="5" cols="90"><% if (gifTextList.get("BYE")) { %><%= gifTextList.get("BYE").text %><% } %></textarea>
+        <br><br><br>
+
+        <div id="byeGifPreview">
+          <% if (gifTextList.get("BYE") && gifTextList.get("BYE").gif !== '') { %>
+          <img class="selected-gif-preview" src="https://media.giphy.com/media/<%= gifTextList.get('BYE').gif %>/giphy.gif">
+          <% } %>
+        </div>
+
+        <button type="button" onclick="openGiphyModal('byeGifId', 'byeGifPreview')">
+          GIF auswählen / ändern
+        </button>
+        <button type="button" onclick="clearGif('byeGifId', 'byeGifPreview')">Gif entfernen</button>
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <hr>
+    <details>
+      <summary>Boostnachricht konfigurieren</summary>
+      <form action="/serverconfig/message" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <input type="hidden" name="messageType" value="BOOST">
+        <input type="hidden" name="giphyId" id="boostGifId" value="<%= (gifTextList.get('BOOST') && gifTextList.get('BOOST').gif) ? gifTextList.get('BOOST').gif : '' %>">
+        <h3>Rolle Pingen</h3>
+        <select name="ping">
+          <option value="" <%= !pingselection.boost ? 'selected' : '' %>></option>
+          <% alleRollen.forEach(function(role) { %>
+          <option value="<%= role.id %>" <%= pingselection.boost && role.id === pingselection.boost ? 'selected' : '' %>>
+            <%= role.name %>
+          </option>
+          <% }); %>
+        </select>
+        <h3>Boostnachricht-Titel:</h3>
+        <input type="text" id="boostHeader" name="header" value="<%= gifTextList.get('BOOST')?.header || '' %>" />
+        <br>
+        <h3>Boostnachricht-Beschreibung:</h3>
+        <textarea id="boostText" name="text" rows="5" cols="90"><% if (gifTextList.get("BOOST")) { %><%= gifTextList.get("BOOST").text %><% } %></textarea>
+        <br><br><br>
+
+        <div id="boostGifPreview">
+          <% if (gifTextList.get("BOOST") && gifTextList.get("BOOST").gif !== '') { %>
+          <img class="selected-gif-preview" src="https://media.giphy.com/media/<%= gifTextList.get('BOOST').gif %>/giphy.gif">
+          <% } %>
+        </div>
+
+        <button type="button" onclick="openGiphyModal('boostGifId', 'boostGifPreview')">
+          GIF auswählen / ändern
+        </button>
+        <button type="button" onclick="clearGif('boostGifId', 'boostGifPreview')">Gif entfernen</button>
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <hr>
+    <details>
+      <summary>Bumpreminder:</summary>
+      <form action="/serverconfig/message" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <input type="hidden" name="messageType" value="BUMPREM">
+        <input type="hidden" name="giphyId" id="bumpRemGifId" value="<%= (gifTextList.get('BUMPREM') && gifTextList.get('BUMPREM').gif) ? gifTextList.get('BUMPREM').gif : '' %>">
+        <h3>Rolle Pingen</h3>
+        <select name="ping">
+          <option value="" <%= !pingselection.bump ? 'selected' : '' %>></option>
+          <% alleRollen.forEach(function(role) { %>
+          <option value="<%= role.id %>" <%= pingselection.bump && role.id === pingselection.bump ? 'selected' : '' %>>
+            <%= role.name %>
+          </option>
+          <% }); %>
+        </select>
+        <h3>Bump-Erinnerungs-Titel:</h3>
+        <input type="text" id="bumpRemHeader" name="header" value="<%= gifTextList.get('BUMPREM')?.header || '' %>" />
+        <br>
+        <h3>Bump-Erinnerungs-Nachricht-Beschreibung:</h3>
+        <textarea id="bumpRemText" name="text" rows="5" cols="90"><% if (gifTextList.get("BUMPREM")) { %><%= gifTextList.get("BUMPREM").text %><% } %></textarea>
+        <br><br><br>
+
+        <div id="bumpRemGifPreview">
+          <% if (gifTextList.get("BUMPREM") && gifTextList.get("BUMPREM").gif !== '') { %>
+          <img class="selected-gif-preview" src="https://media.giphy.com/media/<%= gifTextList.get('BUMPREM').gif %>/giphy.gif">
+          <% } %>
+        </div>
+
+        <button type="button" onclick="openGiphyModal('bumpRemGifId', 'bumpRemGifPreview')">
+          GIF auswählen / ändern
+        </button>
+        <button type="button" onclick="clearGif('bumpRemGifId', 'bumpRemGifPreview')">Gif entfernen</button>
+        <button type="submit">Speichern</button>
+      </form>
+      <hr>
+      <form action="/serverconfig/message" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <input type="hidden" name="messageType" value="BUMPTHX">
+        <input type="hidden" name="giphyId" id="bumpThxGifId" value="<%= (gifTextList.get('BUMPTHX') && gifTextList.get('BUMPTHX').gif) ? gifTextList.get('BUMPTHX').gif : '' %>">
+        <input type="hidden" name="ping" value="">
+        <h3>Bump-Dankes-Titel:</h3>
+        <input type="text" id="bumpThxHeader" name="header" value="<%= gifTextList.get('BUMPTHX')?.header || '' %>" />
+        <br>
+        <h3>Bump-Dankes-Nachricht-Beschreibung:</h3>
+        <textarea id="bumpThxText" name="text" rows="5" cols="90"><% if (gifTextList.get("BUMPTHX")) { %><%= gifTextList.get("BUMPTHX").text %><% } %></textarea>
+        <br><br><br>
+
+        <div id="bumpThxGifPreview">
+          <% if (gifTextList.get("BUMPTHX") && gifTextList.get("BUMPTHX").gif !== '') { %>
+          <img class="selected-gif-preview" src="https://media.giphy.com/media/<%= gifTextList.get('BUMPTHX').gif %>/giphy.gif">
+          <% } %>
+        </div>
+
+        <button type="button" onclick="openGiphyModal('bumpThxGifId', 'bumpThxGifPreview')">
+          GIF auswählen / ändern
+        </button>
+        <button type="button" onclick="clearGif('bumpThxGifId', 'bumpThxGifPreview')">Gif entfernen</button>
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <hr>
+    <details>
+      <summary>Geburtstagsnachricht konfigurieren</summary>
+      <form action="/serverconfig/message" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <input type="hidden" name="messageType" value="BIRTH">
+        <input type="hidden" name="giphyId" id="birthGifId" value="<%= (gifTextList.get('BIRTH') && gifTextList.get('BIRTH').gif) ? gifTextList.get('BIRTH').gif : '' %>">
+        <h3>Rolle Pingen</h3>
+        <select name="ping">
+          <option value="" <%= !pingselection.birth ? 'selected' : '' %>></option>
+          <% alleRollen.forEach(function(role) { %>
+          <option value="<%= role.id %>" <%= pingselection.birth && role.id === pingselection.birth ? 'selected' : '' %>>
+            <%= role.name %>
+          </option>
+          <% }); %>
+        </select>
+        <p>Weitere Platzhalter [oldAge] [newAge] [birthDate] [money]</p>
+        <h3>Geburtstagsnachricht-Titel:</h3>
+        <input type="text" id="birthHeader" name="header" value="<%= gifTextList.get('BIRTH')?.header || '' %>" />
+        <br>
+        <h3>Geburtstagsnachricht-Beschreibung:</h3>
+        <textarea id="birthText" name="text" rows="5" cols="90"><% if (gifTextList.get("BIRTH")) { %><%= gifTextList.get("BIRTH").text %><% } %></textarea>
+        <br><br><br>
+
+        <div id="birthGifPreview">
+          <% if (gifTextList.get("BIRTH") && gifTextList.get("BIRTH").gif !== '') { %>
+          <img class="selected-gif-preview" src="https://media.giphy.com/media/<%= gifTextList.get('BIRTH').gif %>/giphy.gif">
+          <% } %>
+        </div>
+
+        <button type="button" onclick="openGiphyModal('birthGifId', 'birthGifPreview')">
+          GIF auswählen / ändern
+        </button>
+        <button type="button" onclick="clearGif('birthGifId', 'birthGifPreview')">Gif entfernen</button>
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <hr>
+    <details>
+      <summary>Neujahrsnachricht konfigurieren</summary>
+      <form action="/serverconfig/message" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <input type="hidden" name="messageType" value="YEAR">
+        <input type="hidden" name="giphyId" id="yearGifId" value="<%= (gifTextList.get('YEAR') && gifTextList.get('YEAR').gif) ? gifTextList.get('YEAR').gif : '' %>">
+        <input type="hidden" name="ping" value="">
+        <p>Weitere Platzhalter [oldYear] [newYear]</p>
+        <h3>Neujahrsnachricht-Titel:</h3>
+        <input type="text" id="yearHeader" name="header" value="<%= gifTextList.get('YEAR')?.header || '' %>" />
+        <br>
+        <h3>Neujahrsnachricht-Beschreibung:</h3>
+        <textarea id="yearText" name="text" rows="5" cols="90"><% if (gifTextList.get("YEAR")) { %><%= gifTextList.get("YEAR").text %><% } %></textarea>
+        <br><br><br>
+
+        <div id="yearGifPreview">
+          <% if (gifTextList.get("YEAR") && gifTextList.get("YEAR").gif !== '') { %>
+          <img class="selected-gif-preview" src="https://media.giphy.com/media/<%= gifTextList.get('YEAR').gif %>/giphy.gif">
+          <% } %>
+        </div>
+
+        <button type="button" onclick="openGiphyModal('yearGifId', 'yearGifPreview')">
+          GIF auswählen / ändern
+        </button>
+        <button type="button" onclick="clearGif('yearGifId', 'yearGifPreview')">Gif entfernen</button>
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <hr>
+    <details>
+      <summary>Inaktivitätsprüfung konfigurieren</summary>
+      <form action="/serverconfig/inactivity" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <p>Benachrichtigung bei beigetretenen Usern, die seit X Tagen keine Nachricht geschrieben haben/im Voice waren?</p>
+        <label for="inacton">Ja</label>
+        <input type="radio" id="inacton" name="inactactive" value="J" <%= inactive.inacton ? 'checked' : '' %>>
+        <label for="inactoff">Nein</label>
+        <input type="radio" id="inactoff" name="inactactive" value="N" <%= !inactive.inacton ? 'checked' : '' %>>
+        <label for="inacttime">Nach wie vielen Tagen soll benachrichtigt werden?</label>
+        <input type="number" id="inacttime" name="inacttime" min="0" value="<%= inactive.inacttime || 0 %>" required %>">
+        <br>
+        <br>
+        <p>Benachrichtigung bei beigetretenen Usern, die nie eine Nachricht geschrieben haben?</p>
+        <label for="lurkon">Ja</label>
+        <input type="radio" id="lurkon" name="lurkactive" value="J" <%= inactive.lurkon ? 'checked' : '' %>>
+        <label for="lurkoff">Nein</label>
+        <input type="radio" id="lurkoff" name="lurkactive" value="N" <%= !inactive.lurkon ? 'checked' : '' %>>
+        <label for="lurktime">Nach wie vielen Tagen soll benachrichtigt werden?</label>
+        <input type="number" id="lurktime" name="lurktime" min="0" value="<%= inactive.lurktime || 0 %>" required %>">
+        <br>
+        <br>
+        <p>Wenn User verlassen, sollen nach Y Tagen die Daten (Level, Spielwährung, Vorstellung) gelöscht werden?</p>
+        <label for="deleteon">Ja</label>
+        <input type="radio" id="deleteon" name="deleteactive" value="J" <%= inactive.deleteon ? 'checked' : '' %>>
+        <label for="deleteoff">Nein</label>
+        <input type="radio" id="deleteoff" name="deleteactive" value="N" <%= !inactive.deleteon ? 'checked' : '' %>>
+        <label for="deletetime">Nach wie vielen Tagen sollen die Daten (Level, Spielwährung) gelöscht werden?</label>
+        <input type="number" id="deletetime" name="deletetime" min="0" value="<%= inactive.deletetime || 0 %>" required %>">
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <hr>
+    <details>
+      <summary>KI-Chat konfigurieren</summary>
+      <form action="/serverconfig/ai-setup" method="POST">
+        <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+        <p>Sollen Nutzer in der Lage sein mit der KI zu chatten?</p>
+        <label for="aion">Ja</label>
+        <input type="radio" id="aion" name="aiactive" value="J" <%= ai.active ? 'checked' : '' %>>
+        <label for="aioff">Nein</label>
+        <input type="radio" id="aioff" name="aiactive" value="N" <%= !ai.active ? 'checked' : '' %>>
+        <br>
+        <br>
+        <label for="aiPersonality">Persönlichkeit der KI:</label>
+        <textarea id="aiPersonality" name="aiPersonality" rows="5" cols="90"><%= ai.text || '' %></textarea>
+        <br><br><br>
+        <button type="submit">Speichern</button>
+      </form>
+    </details>
+    <br>
+    <div id="giphyModal-outer" class="giphy-modal-outer-div">
+      <div id="giphyModal" class="giphy-modal-div">
+        <div class="giphy-header">
+          <input type="text" id="giphySearch" placeholder="In Giphy suchen..." oninput="debounceSearch()">
+          <button type="button" class="giphy-close" onclick="closeGiphyModal()">&times;</button>
+        </div>
+        <div id="giphyGrid" onscroll="handleScroll()"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const GIPHY_API_KEY = '<%= giphyApiKey %>';
+    let currentSearch = '';
+    let debounceTimer;
+    let currentOffset = 0;
+    let isLoading = false;
+    let hasMore = true;
+    let activeInputId = null;
+    let activePreviewId = null;
+    const modal = document.getElementById('giphyModal-outer');
+
+    function clearGif(inputId, previewId) {
+      document.getElementById(inputId).value = '';
+      document.getElementById(previewId).innerHTML = '';
+    }
+
+    function openGiphyModal(inputId, previewId) {
+      activeInputId = inputId;
+      activePreviewId = previewId;
+      modal.style.display = 'flex';
+      document.getElementById('giphySearch').value = '';
+      currentSearch = '';
+      currentOffset = 0;
+      hasMore = true;
+      document.getElementById('giphyGrid').innerHTML = '';
+
+      fetchGifs();
+    }
+
+    function closeGiphyModal() {
+      modal.style.display = 'none';
+    }
+
+    function debounceSearch() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        currentSearch = document.getElementById('giphySearch').value.trim();
+        currentOffset = 0;
+        hasMore = true;
+        document.getElementById('giphyGrid').innerHTML = '';
+        fetchGifs();
+      }, 300);
+    }
+
+    async function fetchGifs() {
+      if (isLoading || !hasMore) return;
+      isLoading = true;
+      const endpoint = currentSearch ? 'search' : 'trending';
+      const queryParam = currentSearch ? `&q=${encodeURIComponent(currentSearch)}` : '';
+      const url = `https://api.giphy.com/v1/gifs/${endpoint}?api_key=${GIPHY_API_KEY}&limit=20&offset=${currentOffset}${queryParam}`;
+      try {
+        const response = await fetch(url);
+        const {
+          data,
+          pagination
+        } = await response.json();
+        if (!data || data.length === 0) {
+          hasMore = false;
+          if (currentOffset === 0) {
+            document.getElementById('giphyGrid').innerHTML = '<p class="no-gif-found">Keine GIFs gefunden.</p>';
+          }
+          return;
+        }
+
+        const grid = document.getElementById('giphyGrid');
+        data.forEach(gif => {
+          const img = document.createElement('img');
+          img.src = gif.images.fixed_height_small.url;
+          img.style.width = '48%';
+          img.style.margin = '1%';
+          img.style.borderRadius = '6px';
+          img.style.cursor = 'pointer';
+          img.style.objectFit = 'cover';
+          img.onclick = () => selectGif(gif);
+          grid.appendChild(img);
+        });
+        currentOffset += data.length;
+        if (currentOffset >= pagination.total_count) {
+          hasMore = false;
+        }
+      } catch (err) {
+        console.error('Fehler beim Laden der GIFs:', err);
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    function handleScroll() {
+      const grid = document.getElementById('giphyGrid');
+      if (grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 50) {
+        fetchGifs();
+      }
+    }
+
+    function selectGif(gif) {
+      if (activeInputId) {
+        document.getElementById(activeInputId).value = gif.id;
+      }
+      if (activePreviewId) {
+        const preview = document.getElementById(activePreviewId);
+        if (preview) {
+          preview.innerHTML = `<img class="selected-gif-preview" src="https://media.giphy.com/media/${gif.id}/giphy.gif">`;
+        }
+      }
+      closeGiphyModal();
+    }
+    window.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeGiphyModal();
+      }
+    });
+  </script>
+</body>
+
+</html>

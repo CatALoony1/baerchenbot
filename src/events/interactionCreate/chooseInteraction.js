@@ -9,6 +9,9 @@ const selectMenuButton = require('../../utils/interactions/selectMenuButton');
 const shopButtons = require('../../utils/interactions/shopButtons');
 const spieleLeaderboardPage = require('../../utils/interactions/spieleLeaderboardPage');
 const useItems = require('../../utils/interactions/useItems');
+const sendRuleSecretModal = require('../../utils/interactions/sendRuleSecretModal');
+const ruleModals = require('../../utils/interactions/ruleModals');
+const gluecksrad = require('../../utils/interactions/gluecksrad');
 
 module.exports = {
   run: async (interaction, client) => {
@@ -28,6 +31,8 @@ module.exports = {
         await ownAnimalsButtons(interaction);
       } else if (customId.includes(`quizadd-${interaction.user.id}`)) {
         await quizModals(interaction);
+      } else if (customId.includes(`RuleSecretModal`)) {
+        await ruleModals(interaction);
       }
     } else if (interaction.isButton()) {
       if (customId.includes('lPage')) {
@@ -38,15 +43,19 @@ module.exports = {
         await quizAnswer(interaction);
       } else if (customId.includes('qPage')) {
         await quizLeaderboardPage(interaction, client);
-      } else if (customId.includes('remove') && !customId.includes('_')) {
+      } else if (customId.includes('selmen_remove')) {
         await selectMenuButton(interaction);
       } else if (customId.includes('shop')) {
         await shopButtons(interaction);
       } else if (customId.includes('spieleLeader')) {
         await spieleLeaderboardPage(interaction);
+      } else if (customId.includes('RuleSecretButton')) {
+        await sendRuleSecretModal(interaction);
+      } else if (customId.includes('gluecksradBtn')) {
+        await gluecksrad(interaction);
       }
     } else if (interaction.isStringSelectMenu()) {
-      if (customId.includes('select') && !customId.includes('_')) {
+      if (customId.includes('selmen_menu')) {
         await roleSelect(interaction);
       }
     }

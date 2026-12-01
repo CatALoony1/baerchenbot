@@ -1,4 +1,3 @@
-require('dotenv').config();
 const Tiere = require('../models/Tiere');
 const fs = require('fs').promises;
 const path = require('path');
@@ -54,6 +53,11 @@ async function jobFunction(client) {
   }
 }
 
+function isRunning() {
+  return false;
+}
+
 module.exports = {
   jobFunction,
+  isRunning,
 };
