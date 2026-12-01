@@ -17,7 +17,7 @@ const Config = require('../../models/Config');
 async function checkVoice(client) {
   let isTwoMembers = false;
   await client.channels.cache.forEach(async (channel) => {
-    if (channel.type == 2 && channel.id != '1307820687599337602') {
+    if (channel.type == 2) {
       if (channel.members.size >= 2) {
         isTwoMembers = true;
       }
