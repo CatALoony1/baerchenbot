@@ -60,6 +60,7 @@ function startJob(client) {
               let txt = confCache.get(guildId).get('BUMPREM_TXT');
               let header = confCache.get(guildId).get('BUMPREM_HEADER');
               let ping = confCache.get(guildId).get('BUMPREM_PING');
+              let message = null;
               const bump = new EmbedBuilder().setColor(0x0033cc);
               if (header && header.trim().length > 0) {
                 bump.setTitle(header);
@@ -71,12 +72,12 @@ function startJob(client) {
                 bump.setImage(gifUrl);
               }
               if (ping && ping.length > 0) {
-                await targetChannel.send({
+                message = await targetChannel.send({
                   content: `<@&${ping}>`,
                   embeds: [bump],
                 });
               } else {
-                await targetChannel.send({
+                message = await targetChannel.send({
                   content: content,
                   embeds: [bump],
                 });
