@@ -1,7 +1,6 @@
 const GameUser = require('../models/GameUser.js');
 const Bankkonten = require('../models/Bankkonten.js');
 const Inventar = require('../models/Inventar.js');
-const Gluecksrad = require('../models/Gluecksrad.js');
 
 async function removeMoney(member, money) {
   const query = {
