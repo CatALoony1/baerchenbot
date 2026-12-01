@@ -41,7 +41,6 @@ function isRunning() {
 
 async function jobFunction(client) {
   try {
-    console.log('Test-1');
     const guilds = await client.guilds.cache;
     for (const guild of guilds.values()) {
       let refreshConf = false;
@@ -68,25 +67,6 @@ async function jobFunction(client) {
           }
         }
       }
-      console.log('Test1');
-      console.log('guild.id:', guild.id, typeof guild.id);
-      console.log('cache keys:', [...serverConfCache.keys()]);
-
-      const guildConf = serverConfCache.get(String(guild.id));
-      console.log('guildConf:', guildConf);
-
-      const allgemeinId = guildConf?.get('ALLGEMEIN_ID');
-      console.log('ALLGEMEIN_ID:', allgemeinId);
-      console.log(serverConfCache.get(guild.id));
-      console.log(serverConfCache.get(guild.id).get('ALLGEMEIN_ID'));
-      console.log(
-        (confCache.get(guild.id).get('BIRTH_HEADER') &&
-          confCache.get(guild.id).get('BIRTH_HEADER').length > 0) ||
-          (confCache.get(guild.id).get('BIRTH_GIF') &&
-            confCache.get(guild.id).get('BIRTH_GIF').length > 0) ||
-          (confCache.get(guild.id).get('BIRTH_TXT') &&
-            confCache.get(guild.id).get('BIRTH_TXT').length > 0),
-      );
       if (
         serverConfCache.get(guild.id) &&
         serverConfCache.get(guild.id).get('ALLGEMEIN_ID') &&
@@ -97,7 +77,6 @@ async function jobFunction(client) {
           (confCache.get(guild.id).get('BIRTH_TXT') &&
             confCache.get(guild.id).get('BIRTH_TXT').length > 0))
       ) {
-        console.log('Test2');
         const targetChannel = await client.channels.fetch(
           serverConfCache.get(guild.id).get('ALLGEMEIN_ID'),
         );
@@ -117,14 +96,12 @@ async function jobFunction(client) {
         }
         for (const level of allLevels) {
           if (level.geburtstag) {
-            console.log(level.geburtstag);
             const birthdayDate = new Date(level.geburtstag);
             const today = new Date();
             if (
               birthdayDate.getDate() === today.getDate() &&
               birthdayDate.getMonth() === today.getMonth()
             ) {
-              console.log('Test3');
               const age = today.getFullYear() - birthdayDate.getFullYear();
               let gifUrl = null;
               if (
@@ -140,7 +117,6 @@ async function jobFunction(client) {
                   gifUrl = null;
                 }
               }
-              console.log(gifUrl);
               let txt = confCache.get(guild.id).get('BIRTH_TXT');
               let header = confCache.get(guild.id).get('BIRTH_HEADER');
               let ping = confCache.get(guild.id).get('BIRTH_PING');
