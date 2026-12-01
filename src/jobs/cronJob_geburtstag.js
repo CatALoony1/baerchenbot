@@ -186,6 +186,11 @@ async function jobFunction(client) {
                   key: 'GEBURTSTAG_ACTIVE',
                 });
                 if (!conf) {
+                  conf = new Config({
+                    guildId: guild.id,
+                    key: 'GEBURTSTAG_ACTIVE',
+                    value: member.user.id,
+                  });
                 } else {
                   if ((conf.value = '')) {
                     conf.value = member.user.id;
@@ -193,6 +198,7 @@ async function jobFunction(client) {
                     conf.value = `${conf.value},${member.user.id}`;
                   }
                 }
+                await conf.save();
                 refreshConf = true;
               }
             }
