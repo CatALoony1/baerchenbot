@@ -69,6 +69,14 @@ async function jobFunction(client) {
         }
       }
       console.log('Test1');
+      console.log('guild.id:', guild.id, typeof guild.id);
+      console.log('cache keys:', [...serverConfCache.keys()]);
+
+      const guildConf = serverConfCache.get(String(guild.id));
+      console.log('guildConf:', guildConf);
+
+      const allgemeinId = guildConf?.get('ALLGEMEIN_ID');
+      console.log('ALLGEMEIN_ID:', allgemeinId);
       console.log(serverConfCache.get(guild.id));
       console.log(serverConfCache.get(guild.id).get('ALLGEMEIN_ID'));
       console.log(
