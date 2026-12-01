@@ -200,7 +200,7 @@ async function jobFunction(client) {
                     value: member.user.id,
                   });
                 } else {
-                  if ((conf.value = '')) {
+                  if (conf.value == '') {
                     conf.value = member.user.id;
                   } else {
                     conf.value = `${conf.value},${member.user.id}`;

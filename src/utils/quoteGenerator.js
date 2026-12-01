@@ -13,7 +13,6 @@ const TEXT_CENTER = TEXT_X + TEXT_WIDTH / 2;
 
 // Textlayout
 const MAX_FONT_SIZE = 42;
-const MIN_FONT_SIZE = 16;
 const MAX_TEXT_HEIGHT = 270;
 const LINE_HEIGHT_FACTOR = 1.25;
 

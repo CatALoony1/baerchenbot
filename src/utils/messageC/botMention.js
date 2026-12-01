@@ -1,5 +1,4 @@
 const { Message } = require('discord.js');
-const getGifById = require('../getGifById');
 require('dotenv').config();
 
 function getRandom(min, max) {
