@@ -52,7 +52,11 @@ async function giveXP(member, channel, message, bonusXp = 0) {
               description = description
                 .replaceAll('[lvl]', level.level)
                 .replaceAll('[userPing]', `<@${member.user.id}>`)
-                .replaceAll('[userName]', member.user.displayName);
+                .replaceAll('[userName]', member.user.displayName)
+                .replaceAll(
+                  '[money]',
+                  confCache.get(member.guild.id).get('MONEY_LEVELUP') || 0,
+                );
             }
             if (
               confCache.get(member.guild.id).get('LVL_ROLE') &&
@@ -133,7 +137,11 @@ async function giveXP(member, channel, message, bonusXp = 0) {
                     .replaceAll('[lvl]', level.level)
                     .replaceAll('[userPing]', `<@${member.user.id}>`)
                     .replaceAll('[userName]', member.user.displayName)
-                    .replaceAll('[role]', role.name);
+                    .replaceAll('[role]', role.name)
+                    .replaceAll(
+                      '[money]',
+                      confCache.get(member.guild.id).get('MONEY_LEVELUP') || 0,
+                    );
                 }
                 console.log(
                   `Role ${role.name} was given to user ${member.user.tag}`,

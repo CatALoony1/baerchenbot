@@ -133,7 +133,11 @@ async function jobFunction(client) {
                     .replaceAll('[userPing]', `<@${level.userId}>`)
                     .replaceAll('[oldAge]', age - 1)
                     .replaceAll('[newAge]', age)
-                    .replaceAll('[birthDate]', birthdayDate),
+                    .replaceAll('[birthDate]', birthdayDate)
+                    .replaceAll(
+                      '[money]',
+                      confCache.get(guild.id).get('MONEY_BIRTHDAY') || 0,
+                    ),
                 );
               }
               if (txt && txt.trim().length > 0) {
@@ -142,7 +146,11 @@ async function jobFunction(client) {
                     .replaceAll('[userPing]', `<@${level.userId}>`)
                     .replaceAll('[oldAge]', age - 1)
                     .replaceAll('[newAge]', age)
-                    .replaceAll('[birthDate]', birthdayDate),
+                    .replaceAll('[birthDate]', birthdayDate)
+                    .replaceAll(
+                      '[money]',
+                      confCache.get(guild.id).get('MONEY_BIRTHDAY') || 0,
+                    ),
                 );
               }
               if (gifUrl) {
