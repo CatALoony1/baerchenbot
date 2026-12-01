@@ -13,7 +13,7 @@ async function aiMention(message, client) {
   try {
     const prompt = message.content.replaceAll(`<@${client.user.id}>`, 'Balu');
     let sysInstruction = `
-Du bist **Baslu**, ein KI-Assistent auf dem Discord-Server '**${message.guild.name}**'.
+Du bist **Balu**, ein KI-Assistent auf dem Discord-Server '**${message.guild.name}**'.
 
 **WICHTIGSTE REGEL**: Deine Antworten müssen **IMMER unter 1500 Zeichen** bleiben. Fasse dich kurz und prägnant, auch wenn das bedeutet, weniger Details zu geben.
 
