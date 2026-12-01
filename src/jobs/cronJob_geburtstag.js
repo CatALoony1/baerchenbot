@@ -17,7 +17,7 @@ function startJob(client) {
     console.log('Geburtstag-Job is already running.');
     return;
   }
-  geburtstagJob = cron.schedule('0 0 * * *', async function () {
+  geburtstagJob = cron.schedule('50 8 * * *', async function () {
     await jobFunction(client).catch((error) => {
       console.log(error);
     });
@@ -67,6 +67,7 @@ async function jobFunction(client) {
           }
         }
       }
+      console.log('Test1');
       if (
         serverConfCache.get(guild.id) &&
         serverConfCache.get(guild.id).get('ALLGEMEIN_ID') &&
@@ -77,6 +78,7 @@ async function jobFunction(client) {
           (confCache.get(guild.id).get('BIRTH_TXT') &&
             confCache.get(guild.id).get('BIRTH_TXT').length > 0))
       ) {
+        console.log('Test2');
         const targetChannel = await client.channels.fetch(
           serverConfCache.get(guild.id).get('ALLGEMEIN_ID'),
         );
@@ -96,12 +98,14 @@ async function jobFunction(client) {
         }
         for (const level of allLevels) {
           if (level.geburtstag) {
+            console.log(level.geburtstag);
             const birthdayDate = new Date(level.geburtstag);
             const today = new Date();
             if (
               birthdayDate.getDate() === today.getDate() &&
               birthdayDate.getMonth() === today.getMonth()
             ) {
+              console.log('Test3');
               const age = today.getFullYear() - birthdayDate.getFullYear();
               let gifUrl = null;
               if (
@@ -117,6 +121,7 @@ async function jobFunction(client) {
                   gifUrl = null;
                 }
               }
+              console.log(gifUrl);
               let txt = confCache.get(guild.id).get('BIRTH_TXT');
               let header = confCache.get(guild.id).get('BIRTH_HEADER');
               let ping = confCache.get(guild.id).get('BIRTH_PING');
