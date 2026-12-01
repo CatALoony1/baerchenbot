@@ -17,7 +17,7 @@ function startJob(client) {
     console.log('Geburtstag-Job is already running.');
     return;
   }
-  geburtstagJob = cron.schedule('5 9 * * *', async function () {
+  geburtstagJob = cron.schedule('10 9 * * *', async function () {
     await jobFunction(client).catch((error) => {
       console.log(error);
     });

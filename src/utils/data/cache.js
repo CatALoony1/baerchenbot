@@ -24,6 +24,7 @@ async function refreshServerConfCache(guildId) {
       confMap.set(conf.variableName, conf.objectId);
     }
     serverConfCache.set(guildId, confMap);
+    console.log(serverConfCache);
   } catch (error) {
     console.log(error);
   }
