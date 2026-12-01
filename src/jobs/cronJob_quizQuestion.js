@@ -42,7 +42,7 @@ function isRunning() {
 async function jobFunction(client) {
   console.log('Quiz started');
   const guilds = await client.guilds.cache;
-  for (const guild of guilds) {
+  for (const guild of guilds.values()) {
     try {
       if (
         serverConfCache.get(guild.id) &&
