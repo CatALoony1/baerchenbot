@@ -295,37 +295,99 @@ function wrapSegments(segments, ctx, fontSize, maxWidth) {
 /**
  * Berechnet die passende Schriftgröße.
  */
-function calculateFontSize(ctx, quoteSegments, author) {
-  for (let fontSize = MAX_FONT_SIZE; fontSize >= MIN_FONT_SIZE; fontSize--) {
+
+function calculateFontSize(ctx, quoteSegments, authorSegments, hasAuthor) {
+  let fontSize = MAX_FONT_SIZE;
+  const smallestFontSize = 0.000001;
+
+  while (fontSize >= smallestFontSize) {
     ctx.font = `bold ${fontSize}px Arial`;
 
     const lines = wrapSegments(quoteSegments, ctx, fontSize, TEXT_WIDTH);
 
     const lineHeight = fontSize * LINE_HEIGHT_FACTOR;
     const quoteHeight = lines.length * lineHeight;
-    const authorHeight = author ? 35 : 0;
 
-    const totalHeight = quoteHeight + authorHeight + 20;
+    // Autor skaliert proportional zur Schriftgröße des Zitats.
+    const authorFontSize = hasAuthor
+      ? Math.max(smallestFontSize, fontSize * 0.55)
+      : 0;
 
+    let authorLines = [];
+    let authorLineHeight = 0;
+    let authorHeight = 0;
+    let authorGap = 0;
+
+    if (hasAuthor) {
+      ctx.font = `italic ${authorFontSize}px Arial`;
+
+      authorLines = wrapSegments(
+        authorSegments,
+        ctx,
+        authorFontSize,
+        TEXT_WIDTH,
+      );
+
+      authorLineHeight = authorFontSize * 1.2;
+      authorHeight = authorLines.length * authorLineHeight;
+      authorGap = fontSize * 0.3;
+    }
+
+    const totalHeight = quoteHeight + authorGap + authorHeight;
+
+    // Passt der gesamte Text, wird diese Größe verwendet.
     if (totalHeight <= MAX_TEXT_HEIGHT) {
       return {
         fontSize,
         lines,
         lineHeight,
         totalHeight,
+        authorFontSize,
+        authorLines,
+        authorLineHeight,
+        authorGap,
       };
     }
+
+    // Schrift um 10 % verkleinern.
+    fontSize *= 0.9;
   }
 
-  ctx.font = `bold ${MIN_FONT_SIZE}px Arial`;
+  // Extremfall mit praktisch unvorstellbar langen Texten.
+  fontSize = smallestFontSize;
 
-  const lines = wrapSegments(quoteSegments, ctx, MIN_FONT_SIZE, TEXT_WIDTH);
+  ctx.font = `bold ${fontSize}px Arial`;
+
+  const lines = wrapSegments(quoteSegments, ctx, fontSize, TEXT_WIDTH);
+
+  const lineHeight = fontSize * LINE_HEIGHT_FACTOR;
+  const authorFontSize = hasAuthor ? fontSize * 0.55 : 0;
+
+  let authorLines = [];
+  let authorLineHeight = 0;
+  let authorGap = 0;
+
+  if (hasAuthor) {
+    ctx.font = `italic ${authorFontSize}px Arial`;
+
+    authorLines = wrapSegments(authorSegments, ctx, authorFontSize, TEXT_WIDTH);
+
+    authorLineHeight = authorFontSize * 1.2;
+    authorGap = fontSize * 0.3;
+  }
 
   return {
-    fontSize: MIN_FONT_SIZE,
+    fontSize,
     lines,
-    lineHeight: MIN_FONT_SIZE * LINE_HEIGHT_FACTOR,
-    totalHeight: lines.length * MIN_FONT_SIZE * LINE_HEIGHT_FACTOR,
+    lineHeight,
+    totalHeight:
+      lines.length * lineHeight +
+      authorGap +
+      authorLines.length * authorLineHeight,
+    authorFontSize,
+    authorLines,
+    authorLineHeight,
+    authorGap,
   };
 }
 
