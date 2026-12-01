@@ -1,7 +1,7 @@
 const { createCanvas, loadImage } = require('canvas');
 const twemoji = require('twemoji');
 
-// Bildgröße
+// Bildgröße für die ursprüngliche Quote-Funktion
 const WIDTH = 640;
 const HEIGHT = 360;
 
@@ -22,10 +22,6 @@ const emojiCache = new Map();
 
 /**
  * Lädt ein Emoji als PNG und speichert es im Cache.
- *
- * Wichtig:
- * Wir verwenden 72x72 PNG statt SVG.
- * Dadurch ist keine SVG-Unterstützung in node-canvas nötig.
  */
 async function loadEmoji(src) {
   if (emojiCache.has(src)) {
@@ -59,7 +55,6 @@ function decodeHtml(text) {
 /**
  * Extrahiert Text und farbige Emoji-Bilder.
  */
-
 async function parseSegments(text) {
   const input = String(text);
   const segments = [];
@@ -128,12 +123,10 @@ async function parseSegments(text) {
   let match;
 
   while ((match = customEmojiRegex.exec(input)) !== null) {
-    // Normalen Text und Unicode-Emojis verarbeiten
     await addText(input.slice(lastIndex, match.index));
 
     const animated = match[1] === 'a';
     const emojiId = match[3];
-
     const extension = animated ? 'gif' : 'png';
 
     const url = `https://cdn.discordapp.com/emojis/${emojiId}.${extension}`;
@@ -158,7 +151,6 @@ async function parseSegments(text) {
     lastIndex = customEmojiRegex.lastIndex;
   }
 
-  // Restlichen Text verarbeiten
   await addText(input.slice(lastIndex));
 
   return segments;
@@ -167,7 +159,6 @@ async function parseSegments(text) {
 /**
  * Erstellt einzelne Text- und Emoji-Tokens.
  */
-
 function createTokens(segments, ctx, fontSize) {
   const tokens = [];
 
@@ -183,7 +174,6 @@ function createTokens(segments, ctx, fontSize) {
       continue;
     }
 
-    // Explizite Zeilenumbrüche erkennen
     const chunks = segment.value.split(/(\r\n|\r|\n)/);
 
     for (const chunk of chunks) {
@@ -250,7 +240,6 @@ function splitLongToken(token, ctx, maxWidth) {
 /**
  * Bricht den Text automatisch um.
  */
-
 function wrapSegments(segments, ctx, fontSize, maxWidth) {
   const originalTokens = createTokens(segments, ctx, fontSize);
 
@@ -270,7 +259,6 @@ function wrapSegments(segments, ctx, fontSize, maxWidth) {
   }
 
   for (const token of tokens) {
-    // Manueller Zeilenumbruch
     if (token.type === 'break') {
       pushLine();
       lastWasBreak = true;
@@ -285,7 +273,6 @@ function wrapSegments(segments, ctx, fontSize, maxWidth) {
       continue;
     }
 
-    // Automatischer Zeilenumbruch
     if (currentWidth + token.width > maxWidth && currentLine.length > 0) {
       pushLine();
 
@@ -354,7 +341,6 @@ function drawLine(ctx, line, centerX, y, fontSize) {
     if (token.type === 'emoji') {
       const size = fontSize;
 
-      // Emoji als echtes PNG-Bild zeichnen.
       ctx.drawImage(token.image, x, y - size * 0.8, size, size);
     } else {
       ctx.fillText(token.value, x, y);
@@ -365,7 +351,7 @@ function drawLine(ctx, line, centerX, y, fontSize) {
 }
 
 /**
- * Erstellt das Quote-Bild.
+ * Erstellt das ursprüngliche Quote-Bild mit Avatar.
  */
 async function createQuote({ quoteNumber, avatarURL, quote, author = '' }) {
   if (!quoteNumber || !avatarURL || !quote) {
@@ -421,7 +407,6 @@ async function createQuote({ quoteNumber, avatarURL, quote, author = '' }) {
 
   // Quote und Autor parsen
   const quoteSegments = await parseSegments(quote);
-
   const authorSegments = author ? await parseSegments(author) : [];
 
   // Schriftgröße berechnen
@@ -442,7 +427,6 @@ async function createQuote({ quoteNumber, avatarURL, quote, author = '' }) {
   // Quote zeichnen
   for (const line of layout.lines) {
     drawLine(ctx, line, TEXT_CENTER, y, layout.fontSize);
-
     y += layout.lineHeight;
   }
 
@@ -464,7 +448,6 @@ async function createQuote({ quoteNumber, avatarURL, quote, author = '' }) {
 
     for (const line of authorLines) {
       drawLine(ctx, line, TEXT_CENTER, y, authorFontSize);
-
       y += authorFontSize * 1.2;
     }
   }
@@ -480,6 +463,257 @@ async function createQuote({ quoteNumber, avatarURL, quote, author = '' }) {
   return canvas.toBuffer('image/png');
 }
 
+/**
+ * Erstellt ein Quote-Bild aus einem übergebenen Bild.
+ *
+ * Das Originalbild bleibt vollständig sichtbar und behält seine Auflösung.
+ * Optional wird oberhalb des Bildes ein schwarzer Textblock ergänzt.
+ * Der untere Footer bleibt unverändert am unteren Bildrand.
+ *
+ * @param {Object} options
+ * @param {number|string} options.quoteNumber
+ * @param {string} options.imageURL
+ * @param {string} options.username
+ * @param {string} [options.text=''] Optionaler Text oberhalb des Bildes
+ * @returns {Promise<Buffer>}
+ */
+async function createQuoteFromImage({
+  quoteNumber,
+  imageURL,
+  username,
+  text = '',
+}) {
+  if (
+    quoteNumber === undefined ||
+    quoteNumber === null ||
+    !imageURL ||
+    !username
+  ) {
+    throw new Error(
+      'quoteNumber, imageURL und username müssen angegeben werden.',
+    );
+  }
+
+  // Originalbild laden und dessen Abmessungen übernehmen.
+  const background = await loadImage(imageURL);
+  const imageWidth = background.width;
+  const imageHeight = background.height;
+  const shortSide = Math.min(imageWidth, imageHeight);
+
+  // Optionalen Text vorbereiten.
+  const topText =
+    text === undefined || text === null ? '' : String(text).trim();
+
+  const hasTopText = topText.length > 0;
+
+  let topFontSize = 0;
+  let topLines = [];
+  let topLineHeight = 0;
+  let topPaddingY = 0;
+  let topBlockHeight = 0;
+  let topFadeHeight = 0;
+
+  if (hasTopText) {
+    // Separater Canvas zur Textmessung.
+    const measureCanvas = createCanvas(imageWidth, 1);
+    const measureCtx = measureCanvas.getContext('2d');
+
+    const topSegments = await parseSegments(topText);
+
+    const topMaxWidth = imageWidth * 0.9;
+
+    const topBaseFontSize = Math.max(
+      12,
+      Math.min(72, Math.round(shortSide * 0.042)),
+    );
+
+    const topMinFontSize = Math.max(9, Math.round(shortSide * 0.018));
+
+    // Innenabstand der oberen Leiste.
+    topPaddingY = Math.max(6, Math.round(shortSide * 0.025));
+
+    topFontSize = topBaseFontSize;
+
+    // Schriftgröße und Zeilenanzahl berechnen.
+    while (true) {
+      measureCtx.font = `bold ${topFontSize}px Arial`;
+
+      topLineHeight = topFontSize * 1.2;
+
+      topLines = wrapSegments(
+        topSegments,
+        measureCtx,
+        topFontSize,
+        topMaxWidth,
+      );
+
+      const candidateHeight = topPaddingY * 2 + topLines.length * topLineHeight;
+
+      // Bei viel Text die Schrift schrittweise verkleinern.
+      if (
+        candidateHeight <= imageHeight * 0.35 ||
+        topFontSize <= topMinFontSize
+      ) {
+        break;
+      }
+
+      topFontSize -= 1;
+    }
+
+    // Höhe des schwarzen Blocks passend zum Text.
+    topBlockHeight = Math.ceil(
+      topPaddingY * 2 + topLines.length * topLineHeight,
+    );
+
+    // Kleiner Fade, der in das Bild hineinragt.
+    topFadeHeight = Math.max(4, Math.round(shortSide * 0.035));
+  }
+
+  // Der schwarze Textblock wird oberhalb des Bildes angefügt.
+  // Das Bild selbst behält exakt seine ursprüngliche Größe.
+  const imageOffsetY = topBlockHeight;
+
+  const canvas = createCanvas(imageWidth, imageHeight + topBlockHeight);
+
+  const ctx = canvas.getContext('2d');
+
+  // Oberen Bereich vollständig schwarz zeichnen.
+  if (hasTopText) {
+    ctx.fillStyle = '#000000';
+
+    ctx.fillRect(0, 0, imageWidth, topBlockHeight);
+  }
+
+  // Originalbild vollständig und unverändert darunter zeichnen.
+  ctx.drawImage(background, 0, imageOffsetY, imageWidth, imageHeight);
+
+  // ==========================================
+  // TEXTBLOCK OBERHALB DES BILDES
+  // ==========================================
+
+  if (hasTopText) {
+    ctx.font = `bold ${topFontSize}px Arial`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    // Text vertikal im schwarzen Block positionieren.
+    let topTextY = topPaddingY + topFontSize;
+
+    for (const line of topLines) {
+      drawLine(ctx, line, imageWidth / 2, topTextY, topFontSize);
+
+      topTextY += topLineHeight;
+    }
+
+    // Dezenter Fade von der Unterkante des Blocks ins Bild.
+    const topGradient = ctx.createLinearGradient(
+      0,
+      imageOffsetY,
+      0,
+      imageOffsetY + topFadeHeight,
+    );
+
+    topGradient.addColorStop(0, 'rgba(0, 0, 0, 0.82)');
+
+    topGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+    ctx.fillStyle = topGradient;
+
+    ctx.fillRect(0, imageOffsetY, imageWidth, topFadeHeight);
+  }
+
+  // ==========================================
+  // UNTERER FOOTER
+  // Optik und Größenverhältnisse bleiben gleich.
+  // ==========================================
+
+  const footerHeight = Math.round(imageHeight * 0.18);
+  const fadeHeight = Math.round(imageHeight * 0.1);
+
+  const paddingX = Math.max(8, Math.round(imageWidth * 0.028));
+
+  // Schriftgröße abhängig von der Bildauflösung.
+  const baseFontSize = Math.max(
+    12,
+    Math.min(72, Math.round(shortSide * 0.042)),
+  );
+
+  const textY =
+    imageOffsetY +
+    imageHeight -
+    Math.max(Math.round(baseFontSize * 0.35), Math.round(footerHeight * 0.3));
+
+  // Schwarzer Footer mit weichem Fade nach oben.
+  const gradient = ctx.createLinearGradient(
+    0,
+    imageOffsetY + imageHeight - footerHeight - fadeHeight,
+    0,
+    imageOffsetY + imageHeight,
+  );
+
+  gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  gradient.addColorStop(0.35, 'rgba(0, 0, 0, 0.42)');
+  gradient.addColorStop(0.72, 'rgba(0, 0, 0, 0.82)');
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0.94)');
+
+  ctx.fillStyle = gradient;
+
+  ctx.fillRect(
+    0,
+    imageOffsetY + imageHeight - footerHeight - fadeHeight,
+    imageWidth,
+    footerHeight + fadeHeight,
+  );
+
+  // Dünne schwarze Kante an der Unterseite des Bildes.
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.95)';
+
+  ctx.fillRect(0, imageOffsetY + imageHeight - 2, imageWidth, 2);
+
+  // Username links und Quote-Counter rechts.
+  const usernameText = String(username);
+  const counterText = `Quote #${quoteNumber}`;
+
+  const usernameMaxWidth = imageWidth * 0.58;
+  const counterMaxWidth = imageWidth * 0.3;
+
+  // Lange Texte werden bei Bedarf separat verkleinert.
+  function fitFontSize(value, maxWidth) {
+    let size = baseFontSize;
+
+    ctx.font = `${size}px Arial`;
+
+    while (size > 10 && ctx.measureText(value).width > maxWidth) {
+      size -= 1;
+      ctx.font = `${size}px Arial`;
+    }
+
+    return size;
+  }
+
+  ctx.textBaseline = 'alphabetic';
+
+  // Username unten links.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FFFFFF';
+
+  ctx.font = `${fitFontSize(usernameText, usernameMaxWidth)}px Arial`;
+
+  ctx.fillText(usernameText, paddingX, textY);
+
+  // Quote-Nummer unten rechts.
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#D0D0D0';
+
+  ctx.font = `${fitFontSize(counterText, counterMaxWidth)}px Arial`;
+
+  ctx.fillText(counterText, imageWidth - paddingX, textY);
+
+  return canvas.toBuffer('image/png');
+}
+
 module.exports = {
   createQuote,
+  createQuoteFromImage,
 };

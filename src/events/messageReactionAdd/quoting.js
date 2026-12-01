@@ -5,7 +5,10 @@ const {
   AttachmentBuilder,
 } = require('discord.js');
 const { serverConfCache } = require('../../utils/data/cache');
-const { createQuote } = require('../../utils/quoteGenerator');
+const {
+  createQuote,
+  createQuoteFromImage,
+} = require('../../utils/quoteGenerator');
 const QuoteCounter = require('../../models/QuoteCounter');
 /**
  *
@@ -21,7 +24,16 @@ module.exports = {
       if (fetchedReaction.partial) {
         fetchedReaction = await fetchedReaction.fetch();
       }
-      if (fetchedReaction.emoji.name === '⭐' && fetchedReaction.count >= 3) {
+      if (
+        fetchedReaction.emoji.name === '⭐' &&
+        fetchedReaction.count === 3 &&
+        (fetchedReaction.message.content.length > 0 ||
+          (fetchedReaction.message.attachments.size === 1 &&
+            fetchedReaction.message.attachments.first().contentType &&
+            fetchedReaction.message.attachments
+              .first()
+              .contentType.startsWith('image/')))
+      ) {
         console.log(
           `Message ${fetchedReaction.message.id} has been starred by ${fetchedReaction.count} users!`,
         );
@@ -56,15 +68,35 @@ module.exports = {
             quoteNumber = counter.counter;
             await counter.save();
           }
-          const image = await createQuote({
-            quoteNumber: quoteNumber,
-            avatarURL: fetchedReaction.message.author.displayAvatarURL({
-              extension: 'png',
-              size: 512,
-            }),
-            quote: fetchedReaction.message.content,
-            author: fetchedReaction.message.author.username,
-          });
+          let image = null;
+          if (
+            fetchedReaction.message.content.length > 0 &&
+            fetchedReaction.message.attachments.size === 1
+          ) {
+            image = await createQuoteFromImage({
+              quoteNumber: quoteNumber,
+              imageURL: fetchedReaction.message.attachments.first().url,
+              username: fetchedReaction.message.author.username,
+              text: fetchedReaction.message.content,
+            });
+          } else if (fetchedReaction.message.content.length > 0) {
+            image = await createQuote({
+              quoteNumber: quoteNumber,
+              avatarURL: fetchedReaction.message.author.displayAvatarURL({
+                extension: 'png',
+                size: 512,
+              }),
+              quote: fetchedReaction.message.content,
+              author: fetchedReaction.message.author.username,
+            });
+          } else {
+            image = await createQuoteFromImage({
+              quoteNumber: quoteNumber,
+              imageURL: fetchedReaction.message.attachments.first().url,
+              username: fetchedReaction.message.author.username,
+            });
+          }
+
           const attachment = new AttachmentBuilder(image, {
             name: 'quote.png',
           });
