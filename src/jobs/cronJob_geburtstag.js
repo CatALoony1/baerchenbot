@@ -17,7 +17,7 @@ function startJob(client) {
     console.log('Geburtstag-Job is already running.');
     return;
   }
-  geburtstagJob = cron.schedule('50 8 * * *', async function () {
+  geburtstagJob = cron.schedule('0 8 * * *', async function () {
     await jobFunction(client).catch((error) => {
       console.log(error);
     });
@@ -41,6 +41,7 @@ function isRunning() {
 
 async function jobFunction(client) {
   try {
+    console.log('Test-1');
     const guilds = await client.guilds.cache;
     for (const guild of guilds) {
       let refreshConf = false;
