@@ -17,7 +17,7 @@ function startJob(client) {
     console.log('Geburtstag-Job is already running.');
     return;
   }
-  geburtstagJob = cron.schedule('10 9 * * *', async function () {
+  geburtstagJob = cron.schedule('0 0 * * *', async function () {
     await jobFunction(client).catch((error) => {
       console.log(error);
     });
@@ -158,12 +158,12 @@ async function jobFunction(client) {
               });
               if (
                 confCache.get(guild.id) &&
-                confCache.get(guild.id).get(MONEY_BIRTHDAY) &&
-                Number(confCache.get(guild.id).get(MONEY_BIRTHDAY)) > 0
+                confCache.get(guild.id).get('MONEY_BIRTHDAY') &&
+                Number(confCache.get(guild.id).get('MONEY_BIRTHDAY')) > 0
               ) {
                 giveMoney(
                   member,
-                  Number(confCache.get(guild.id).get(MONEY_BIRTHDAY)),
+                  Number(confCache.get(guild.id).get('MONEY_BIRTHDAY')),
                 ).catch((error) => {
                   console.log(
                     `Error giving money to user ${level.userId}:`,
@@ -171,6 +171,10 @@ async function jobFunction(client) {
                   );
                 });
               }
+              console.log(serverConfCache.get(guild.id));
+              console.log(
+                serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID'),
+              );
               if (
                 serverConfCache.get(guild.id) &&
                 serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID') &&
@@ -180,6 +184,7 @@ async function jobFunction(client) {
                 const role = guild.roles.cache.get(
                   serverConfCache.get(guild.id).get('GEBURTSTAG_ROLE_ID'),
                 );
+                console.log(role);
                 await member.roles.add(role);
                 const conf = await Config.findOne({
                   guildId: guild.id,
