@@ -109,7 +109,7 @@
       if (document.getElementById('numName').checked) {
         roleNames.innerHTML = `
           <label for="numNamePrefix">Rollenname mit Platzhalter [lvl] oder [role] eingeben.\n Level entspricht dem Level und Role der nummerierung der Rolle (Rollen alle 5 Level, wäre hier bei der ersten Rolle entweder eine 5 [lvl] oder 1 [role]).</label>
-          <input type="text" id="numNamePrefix" name="roleName" required maxlength="20"  value="<%= lvlsys.numNamePrefix || '' %>" />
+          <input type="text" id="numNamePrefix" name="roleName" required maxlength="30"  value="<%= lvlsys.numNamePrefix || '' %>" />
         `;
       } else if (document.getElementById('customName').checked) {
         roleNames.innerHTML = `
