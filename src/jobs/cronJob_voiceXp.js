@@ -11,39 +11,42 @@ function startJob(client) {
   }
   voiceXpJob = cron.schedule('*/5 * * * *', async function () {
     try {
-      console.log(`VoiceXP-Job started...`);
-      await client.channels.cache.forEach(async (channel) => {
+      console.log('VoiceXP-Job started...');
+
+      for (const channel of client.channels.cache.values()) {
+        if (!channel.guild) continue;
+
+        const guildConf = serverConfCache.get(channel.guild.id);
+        if (!guildConf) continue;
+
+        const afkId = guildConf.get('AFK_ID');
+        const isAfk = Boolean(afkId && channel.id === afkId);
+
         console.log(
-          `type: ${channel.type}, serverConfCache: ${serverConfCache.get(channel.guild.id)}, afkId: ${serverConfCache.get(channel.guild.id).get('AFK_ID')}, isAkf: ${channel.id == serverConfCache.get(channel.guild.id).get('AFK_ID')}`,
+          `type: ${channel.type}, guildId: ${channel.guild.id}, afkId: ${afkId}, isAfk: ${isAfk}`,
         );
-        if (
-          channel.type == 2 &&
-          serverConfCache.get(channel.guild.id) &&
-          !(
-            serverConfCache.get(channel.guild.id).get('AFK_ID') &&
-            channel.id != serverConfCache.get(channel.guild.id).get('AFK_ID')
-          )
-        ) {
+
+        // ChannelType.GuildVoice is 2 in discord.js v14
+        if (channel.type === 2 && !isAfk) {
           console.log('voice channel ok');
-          if (channel.members.size >= 2) {
-            console.log('voice channel auch 2');
-            channel.members.forEach(async (member) => {
-              if (
-                serverConfCache.get(member.guild.id) &&
-                serverConfCache.get(member.guild.id).get('ALLGEMEIN_ID')
-              ) {
-                console.log(giveMemberXp);
-                const targetChannel = await client.channels.fetch(
-                  serverConfCache.get(member.guild.id).get('ALLGEMEIN_ID'),
-                );
-                await giveXP(member, targetChannel, false);
-              }
-            });
+
+          const humanMembers = channel.members.filter((m) => !m.user.bot);
+          if (humanMembers.size >= 2) {
+            console.log('voice channel has at least 2 members');
+
+            const allgemeinId = guildConf.get('ALLGEMEIN_ID');
+            if (!allgemeinId) continue;
+
+            const targetChannel = await client.channels.fetch(allgemeinId);
+
+            for (const member of humanMembers.values()) {
+              await giveXP(member, targetChannel, false);
+            }
           }
         }
-      });
+      }
     } catch (error) {
-      console.log(error);
+      console.error('VoiceXP-Job error:', error);
     }
     console.log(`VoiceXP-Job finished`);
   });

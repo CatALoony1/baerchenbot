@@ -5,14 +5,12 @@ const { startJob, stopJob, isRunning } = require('../../jobs/cronJob_voiceXp');
 async function checkVoice(client) {
   let isTwoMembers = false;
   console.log('checkVoice');
-  await client.channels.cache.forEach(async (channel) => {
-    if (channel.type == 2) {
-      if (channel.members.size >= 2) {
-        console.log('Voice 2 mem');
-        isTwoMembers = true;
-      }
+  for (const channel of client.channels.cache.values()) {
+    if (channel.type === 2 && channel.members.size >= 2) {
+      isTwoMembers = true;
+      break;
     }
-  });
+  }
   if (isTwoMembers) {
     if (!isRunning()) {
       console.log('start job Voice,jaja');
