@@ -16,13 +16,12 @@ const Config = require('../../models/Config');
 
 async function checkVoice(client) {
   let isTwoMembers = false;
-  await client.channels.cache.forEach(async (channel) => {
-    if (channel.type == 2) {
-      if (channel.members.size >= 2) {
-        isTwoMembers = true;
-      }
+  for (const channel of client.channels.cache.values()) {
+    if (channel.type === 2 && channel.members.size >= 2) {
+      isTwoMembers = true;
+      break;
     }
-  });
+  }
   if (isTwoMembers) {
     if (!voiceJob.isRunning()) {
       voiceJob.startJob(client);

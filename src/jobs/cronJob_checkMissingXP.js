@@ -19,7 +19,7 @@ function startJob(client) {
           guildId: guildId,
         });
         let missingXPUsers = [];
-        fetchedLevel.forEach(async (level) => {
+        for (const level of fetchedLevel) {
           const xpToHave =
             ((level.level * (level.level + 1)) / 2) * 100 + level.xp;
           if (level.allxp != xpToHave) {
@@ -37,7 +37,7 @@ function startJob(client) {
             missingXPUsers[missingXPUsers.length] = level.userName;
             await level.save();
           }
-        });
+        }
         if (missingXPUsers.length > 0) {
           if (
             serverConfCache.get(guildId) &&

@@ -56,7 +56,7 @@ function startJob(client) {
           let playerTagsOnServer = [];
           let playerTagsLurk = new Map();
           let playerTagsGood = [];
-          members.forEach(async (member) => {
+          for (const member of members.values()) {
             if (
               !(away.length != 0 && away.includes(member.user.tag)) &&
               !member.user.bot
@@ -102,7 +102,7 @@ function startJob(client) {
                 }
               }
             }
-          });
+          }
           if (away.length != 0) {
             for (const key of playerTags.keys()) {
               if (away.includes(key) && !playerTagsGood.includes(key)) {
