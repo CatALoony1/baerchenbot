@@ -4,6 +4,7 @@ const {
   PermissionFlagsBits,
 } = require('discord.js');
 const doloescheCommand = require('../utils/commands/admin/loesche');
+const doFixMoney = require('../utils/commands/admin/fixMoney');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -22,6 +23,9 @@ module.exports = {
             .setMinValue(1),
         ),
     )
+    .addSubcommand((subcommand) =>
+      subcommand.setName('fixmoney').setDescription('Fixt Money(temp befehl).'),
+    )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .setContexts([
       InteractionContextType.Guild,
@@ -36,6 +40,8 @@ module.exports = {
       const subcommand = interaction.options.getSubcommand();
       if (subcommand === 'loesche') {
         await doloescheCommand(interaction);
+      } else if (subcommand == 'fixmoney') {
+        await doFixMoney(interaction);
       }
     } catch (error) {
       console.log(error);

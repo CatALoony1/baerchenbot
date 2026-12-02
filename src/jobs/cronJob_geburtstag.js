@@ -137,7 +137,8 @@ async function jobFunction(client) {
                     .replaceAll(
                       '[money]',
                       confCache.get(guild.id).get('MONEY_BIRTHDAY') || 0,
-                    ),
+                    )
+                    .replaceAll('[userTag]', member.user.tag),
                 );
               }
               if (txt && txt.trim().length > 0) {
@@ -150,7 +151,8 @@ async function jobFunction(client) {
                     .replaceAll(
                       '[money]',
                       confCache.get(guild.id).get('MONEY_BIRTHDAY') || 0,
-                    ),
+                    )
+                    .replaceAll('[userTag]', member.user.tag),
                 );
               }
               if (gifUrl) {

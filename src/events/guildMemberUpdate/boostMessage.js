@@ -49,7 +49,9 @@ module.exports = {
           let ping = confCache.get(newMember.guild.id).get('BOOST_PING');
           if (txt && !header && !gif && !ping) {
             await targetChannel.send(
-              txt.replaceAll('[userPing]', `<@${newMember.id}>`),
+              txt
+                .replaceAll('[userPing]', `<@${newMember.user.id}>`)
+                .replaceAll('[userTag]', newMember.user.tag),
             );
           } else {
             const boost = new EmbedBuilder().setColor(0x0033cc).setAuthor({
@@ -58,12 +60,16 @@ module.exports = {
             });
             if (header && header.trim().length > 0) {
               boost.setTitle(
-                header.replaceAll('[userPing]', `<@${newMember.id}>`),
+                header
+                  .replaceAll('[userPing]', `<@${newMember.user.id}>`)
+                  .replaceAll('[userTag]', newMember.user.tag),
               );
             }
             if (txt && txt.trim().length > 0) {
               boost.setDescription(
-                txt.replaceAll('[userPing]', `<@${newMember.id}>`),
+                txt
+                  .replaceAll('[userPing]', `<@${newMember.user.id}>`)
+                  .replaceAll('[userTag]', newMember.user.tag),
               );
             }
             if (gifUrl) {

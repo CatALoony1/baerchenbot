@@ -16,11 +16,11 @@ function startJob(client) {
         const fetchedLevel = await Level.find({
           guildId: guild.id,
         });
-        fetchedLevel.forEach(async (level) => {
+        for (const level of fetchedLevel) {
           level.lastmonth = level.thismonth;
           level.thismonth = 0;
           await level.save();
-        });
+        }
       } catch (error) {
         console.log(error);
       }

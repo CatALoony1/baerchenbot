@@ -10,31 +10,29 @@ function startJob(client) {
     return;
   }
   voiceXpJob = cron.schedule('*/5 * * * *', async function () {
-    console.log(`VoiceXP-Job started...`);
-    await client.channels.cache.forEach(async (channel) => {
-      if (
-        channel.type == 2 &&
-        serverConfCache.get(channel.guild.id) &&
-        !(
-          serverConfCache.get(channel.guild.id).get('AFK_ID') &&
-          channel.id != serverConfCache.get(channel.guild.id).get('AFK_ID')
-        )
-      ) {
-        if (channel.members.size >= 2) {
-          channel.members.forEach(async (member) => {
-            if (
-              serverConfCache.get(member.guild.id) &&
-              serverConfCache.get(member.guild.id).get('ALLGEMEIN_ID')
-            ) {
-              const targetChannel = await client.channels.fetch(
-                serverConfCache.get(member.guild.id).get('ALLGEMEIN_ID'),
-              );
+    try {
+      console.log('VoiceXP-Job started...');
+      for (const channel of client.channels.cache.values()) {
+        if (!channel.guild) continue;
+        const guildConf = serverConfCache.get(channel.guild.id);
+        if (!guildConf) continue;
+        const afkId = guildConf.get('AFK_ID');
+        const isAfk = Boolean(afkId && channel.id === afkId);
+        if (channel.type === 2 && !isAfk) {
+          const humanMembers = channel.members.filter((m) => !m.user.bot);
+          if (humanMembers.size >= 2) {
+            const allgemeinId = guildConf.get('ALLGEMEIN_ID');
+            if (!allgemeinId) continue;
+            const targetChannel = await client.channels.fetch(allgemeinId);
+            for (const member of humanMembers.values()) {
               await giveXP(member, targetChannel, false);
             }
-          });
+          }
         }
       }
-    });
+    } catch (error) {
+      console.log(error);
+    }
     console.log(`VoiceXP-Job finished`);
   });
   console.log('VoiceXP-Job started.');

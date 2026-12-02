@@ -101,12 +101,16 @@ async function sendWelcomeMessage(guildMember) {
         });
       if (header && header.trim().length > 0) {
         welcome.setTitle(
-          header.replaceAll('[userPing]', `<@${guildMember.id}>`),
+          header
+            .replaceAll('[userPing]', `<@${guildMember.user.id}>`)
+            .replaceAll('[userTag]', guildMember.user.tag),
         );
       }
       if (txt && txt.trim().length > 0) {
         welcome.setDescription(
-          txt.replaceAll('[userPing]', `<@${guildMember.id}>`),
+          txt
+            .replaceAll('[userPing]', `<@${guildMember.user.id}>`)
+            .replaceAll('[userTag]', guildMember.user.tag),
         );
       }
       if (gifUrl) {
