@@ -19,7 +19,6 @@ function startJob(client) {
         const afkId = guildConf.get('AFK_ID');
         const isAfk = Boolean(afkId && channel.id === afkId);
         if (channel.type === 2 && !isAfk) {
-          console.log('voice channel ok');
           const humanMembers = channel.members.filter((m) => !m.user.bot);
           if (humanMembers.size >= 2) {
             const allgemeinId = guildConf.get('ALLGEMEIN_ID');
