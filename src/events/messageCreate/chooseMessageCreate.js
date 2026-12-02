@@ -13,8 +13,11 @@ module.exports = {
       return;
     }
     let gueltig = true;
-    if (message.author.bot && message.author.tag.includes('DISBOARD')) {
-      await bumpDone(message);
+    if (message.author.bot) {
+      if (message.author.id === '302050872383242240') {
+        console.log('Bump done');
+        await bumpDone(message);
+      }
     } else if (!message.author.bot) {
       if (
         serverConfCache.get(message.guild.id) &&
