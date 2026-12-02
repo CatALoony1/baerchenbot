@@ -61,11 +61,17 @@ module.exports = {
             text: `Da waren es nur noch ${humanMemNum}`,
           });
         if (header && header.trim().length > 0) {
-          bye.setTitle(header.replaceAll('[userPing]', `<@${guildMember.id}>`));
+          bye.setTitle(
+            header
+              .replaceAll('[userPing]', `<@${guildMember.user.id}>`)
+              .replaceAll('[userTag]', guildMember.user.tag),
+          );
         }
         if (txt && txt.trim().length > 0) {
           bye.setDescription(
-            txt.replaceAll('[userPing]', `<@${guildMember.id}>`),
+            txt
+              .replaceAll('[userPing]', `<@${guildMember.user.id}>`)
+              .replaceAll('[userTag]', guildMember.user.tag),
           );
         }
         if (gifUrl) {

@@ -12,12 +12,10 @@ const giveMoney = require('../giveMoney');
  */
 async function bumpDone(message) {
   try {
-    console.log('bump done2');
     if (
       message.embeds[0] != null &&
       message.embeds[0].description.includes('Bump erfolgreich')
     ) {
-      console.log('bump done3');
       const userid = message.interactionMetadata.user.id;
       const guildId = message.guild.id;
       const channel = message.channel;
@@ -63,12 +61,16 @@ async function bumpDone(message) {
             .setColor(0x0033cc);
           if (header && header.trim().length > 0) {
             embed.setTitle(
-              header.replaceAll('[userPing]', `<@${guildMember.id}>`),
+              header
+                .replaceAll('[userPing]', `<@${message.author.id}>`)
+                .replaceAll('[userTag]', message.author.tag),
             );
           }
           if (txt && txt.trim().length > 0) {
             embed.setDescription(
-              txt.replaceAll('[userPing]', `<@${guildMember.id}>`),
+              txt
+                .replaceAll('[userPing]', `<@${message.author.id}>`)
+                .replaceAll('[userTag]', message.author.tag),
             );
           }
           if (gifUrl) {
