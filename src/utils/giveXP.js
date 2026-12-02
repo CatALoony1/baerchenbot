@@ -25,6 +25,15 @@ async function giveXP(member, channel, message, bonusXp = 0) {
         : 1;
       xpAmount += bonusXp;
       xpAmount = xpAmount * multiplier;
+      let money = 0;
+      if (confCache.get(member.guild.id).get('MONEY_MESSAGE') && message) {
+        money += Number(confCache.get(member.guild.id).get('MONEY_MESSAGE'));
+      } else if (
+        confCache.get(member.guild.id).get('MONEY_VOICE') &&
+        !message
+      ) {
+        money += Number(confCache.get(member.guild.id).get('MONEY_VOICE') * 5);
+      }
       if (level) {
         if (message) {
           level.messagexp += xpAmount;
@@ -38,7 +47,6 @@ async function giveXP(member, channel, message, bonusXp = 0) {
         level.allxp += xpAmount;
         level.thismonth += xpAmount;
         level.lastMessage = Date.now();
-        let money = 0;
         const levelXp = calculateLevelXp(level.level, member.guild.id);
         if (levelXp !== 0 && level.xp >= levelXp) {
           do {
@@ -164,27 +172,6 @@ async function giveXP(member, channel, message, bonusXp = 0) {
                     `Role Mitglied was given to user ${member.user.tag}`,
                   );
                 }
-                if (confCache.get(member.guild.id).get('MONEY_LEVELUP')) {
-                  money += Number(
-                    confCache.get(member.guild.id).get('MONEY_LEVELUP'),
-                  );
-                }
-              }
-            } else {
-              if (
-                confCache.get(member.guild.id).get('MONEY_MESSAGE') &&
-                message
-              ) {
-                money += Number(
-                  confCache.get(member.guild.id).get('MONEY_MESSAGE'),
-                );
-              } else if (
-                confCache.get(member.guild.id).get('MONEY_VOICE') &&
-                !message
-              ) {
-                money += Number(
-                  confCache.get(member.guild.id).get('MONEY_VOICE') * 5,
-                );
               }
             }
             if (description) {
@@ -200,15 +187,17 @@ async function giveXP(member, channel, message, bonusXp = 0) {
                 .setColor(0x0033cc);
               channel.send({ embeds: [embed] });
             }
+            if (confCache.get(member.guild.id).get('MONEY_LEVELUP')) {
+              money += Number(
+                confCache.get(member.guild.id).get('MONEY_LEVELUP'),
+              );
+            }
           } while (level.xp >= calculateLevelXp(level.level, member.guild.id));
         }
         await level.save().catch((e) => {
           console.log(`Error saving updated level ${e}`);
           return;
         });
-        if (money > 0) {
-          await giveMoney(member, money);
-        }
       } else {
         console.log(`user ${member.user.tag} received ${xpAmount} XP`);
         console.log(`new user ${member.user.tag} added to database`);
@@ -234,6 +223,9 @@ async function giveXP(member, channel, message, bonusXp = 0) {
           newLevel.voicetime += 5;
         }
         await newLevel.save();
+      }
+      if (money > 0) {
+        await giveMoney(member, money);
       }
     }
     return xpAmount;
