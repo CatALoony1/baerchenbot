@@ -62,15 +62,15 @@ async function bumpDone(message) {
           if (header && header.trim().length > 0) {
             embed.setTitle(
               header
-                .replaceAll('[userPing]', `<@${message.author.id}>`)
-                .replaceAll('[userTag]', message.author.tag),
+                .replaceAll('[userPing]', `<@${member.user.id}>`)
+                .replaceAll('[userTag]', member.user.tag),
             );
           }
           if (txt && txt.trim().length > 0) {
             embed.setDescription(
               txt
-                .replaceAll('[userPing]', `<@${message.author.id}>`)
-                .replaceAll('[userTag]', message.author.tag),
+                .replaceAll('[userPing]', `<@${member.user.id}>`)
+                .replaceAll('[userTag]', member.user.tag),
             );
           }
           if (gifUrl) {
