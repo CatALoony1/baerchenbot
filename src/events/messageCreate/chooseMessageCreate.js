@@ -9,20 +9,12 @@ require('dotenv').config();
 
 module.exports = {
   run: async (message, client) => {
-    console.log(`messageCreate`);
+    console.log(message);
     if (!message.inGuild() || message.webhookId) {
       return;
     }
     let gueltig = true;
     if (message.author.bot) {
-console.log('[BOT MSG]', {
-    authorId: message.author.id,
-    username: message.author.username,
-    guildId: message.guildId,
-    channelId: message.channelId,
-    type: message.type,
-    interactionId: message.interactionMetadata?.id,
-  });
       if (message.author.id === '302050872383242240') {
         console.log('Bump done');
         await bumpDone(message);
