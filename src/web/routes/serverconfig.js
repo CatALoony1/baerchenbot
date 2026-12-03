@@ -358,7 +358,7 @@ router.post('/ai-setup', async (req, res) => {
   }
 });
 
-router.post('/ai-setup', async (req, res) => {
+router.post('/rule-accept-roles', async (req, res) => {
   try {
     const { roles, guildId } = req.body;
     console.log(`Setting rulerolesmulti to ${roles} for guild ${guildId}`);
