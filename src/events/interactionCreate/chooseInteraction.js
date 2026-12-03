@@ -15,6 +15,7 @@ const gluecksrad = require('../../utils/interactions/gluecksrad');
 
 module.exports = {
   run: async (interaction, client) => {
+    console.log(`interactionCreate`);
     if (!interaction.customId) {
       return;
     }

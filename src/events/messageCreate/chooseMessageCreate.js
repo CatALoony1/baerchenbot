@@ -9,6 +9,7 @@ require('dotenv').config();
 
 module.exports = {
   run: async (message, client) => {
+    console.log(`messageCreate`);
     if (!message.inGuild() || message.webhookId) {
       return;
     }
