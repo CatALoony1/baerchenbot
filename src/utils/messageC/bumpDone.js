@@ -16,7 +16,6 @@ async function bumpDone(message) {
       message.embeds[0] != null &&
       message.embeds[0].description.includes('Bump erfolgreich')
     ) {
-      console.log('is bump message');
       const userid = message.interactionMetadata.user.id;
       const guildId = message.guild.id;
       const channel = message.channel;
@@ -26,7 +25,6 @@ async function bumpDone(message) {
       });
       let newMessage = undefined;
       if (level) {
-        console.log('bump lvl true');
         level.lastBump = new Date();
         level.bumps += 1;
         level.save();
@@ -39,7 +37,6 @@ async function bumpDone(message) {
           (confCache.get(guildId).get('BUMPTHX_TXT') &&
             confCache.get(guildId).get('BUMPTHX_TXT').length > 0)
         ) {
-          console.log('bump message true');
           let gifUrl = null;
           if (
             confCache.get(guildId).get('BUMPTHX_GIF') &&
@@ -107,7 +104,6 @@ async function bumpDone(message) {
       }
       const bumpEntry = await Bump.findOne(query);
       if (bumpEntry) {
-        console.log('old Bump update');
         bumpEntry.endTime = Date.now() + 7200000;
         bumpEntry.reminded = 'N';
         if (bumpEntry.remindedId) {
@@ -121,7 +117,6 @@ async function bumpDone(message) {
         console.log('Bump entry updated');
         messageToReact.react('⏰');
       } else {
-        console.log('new Bump');
         const newBump = new Bump({
           guildId: guildId,
           endTime: Date.now() + 7200000,
