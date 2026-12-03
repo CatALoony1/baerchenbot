@@ -8,17 +8,6 @@ const { EmbedBuilder, Message } = require('discord.js');
  */
 module.exports = {
   run: async (oldMessage, newMessage) => {
-if (newMessage.author.bot) {
-  console.log('[BOT MSG]', {
-    authorId: newMessage.author.id,
-    username: newMessage.author.username,
-    guildId: newMessage.guildId,
-    channelId: newMessage.channelId,
-    type: newMessage.type,
-    interactionId: newMessage.interactionMetadata?.id,
-  });
-}
-
     if (newMessage.author.bot || newMessage.webhookId) return;
     if (oldMessage.content === newMessage.content) return;
     console.log(`message edited in ${newMessage.channel}`);
