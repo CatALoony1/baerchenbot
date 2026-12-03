@@ -15,6 +15,14 @@ module.exports = {
     }
     let gueltig = true;
     if (message.author.bot) {
+console.log('[BOT MSG]', {
+    authorId: message.author.id,
+    username: message.author.username,
+    guildId: message.guildId,
+    channelId: message.channelId,
+    type: message.type,
+    interactionId: message.interactionMetadata?.id,
+  });
       if (message.author.id === '302050872383242240') {
         console.log('Bump done');
         await bumpDone(message);
