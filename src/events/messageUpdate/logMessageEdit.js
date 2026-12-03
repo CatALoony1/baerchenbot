@@ -8,6 +8,7 @@ const { EmbedBuilder, Message } = require('discord.js');
  */
 module.exports = {
   run: async (oldMessage, newMessage) => {
+    console.log(`messageUpdate`);
 if (newMessage.author.bot) {
   console.log('[BOT MSG]', {
     authorId: newMessage.author.id,
