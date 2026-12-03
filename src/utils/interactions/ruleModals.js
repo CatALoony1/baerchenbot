@@ -32,6 +32,22 @@ async function ruleModals(interaction) {
           await interaction.member.roles.add(role);
         }
       }
+      const guildConf = confCache.get(interaction.guild?.id);
+      const rawRoles = guildConf?.get('RULEROLES_MULTI');
+
+      if (
+        !oldMember &&
+        typeof rawRoles === 'string' &&
+        rawRoles.trim().length > 0
+      ) {
+        const roleIds = rawRoles
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean);
+
+        await giveRoles(interaction.member, roleIds);
+      }
+
       await interaction.editReply(
         'Richtiges Lösungswort! Du hast nun Zugriff auf den Server.',
       );
@@ -45,6 +61,30 @@ async function ruleModals(interaction) {
     }
   } catch (err) {
     console.log(err);
+  }
+}
+
+async function giveRoles(member, roles) {
+  try {
+    if (
+      !member ||
+      !member.roles ||
+      !Array.isArray(roles) ||
+      roles.length === 0
+    ) {
+      return;
+    }
+    const validRoles = roles
+      .map((id) => String(id).trim())
+      .filter(Boolean)
+      .map((id) => member.guild.roles.cache.get(id))
+      .filter((role) => role && role.editable);
+
+    if (validRoles.length > 0) {
+      await member.roles.add(validRoles);
+    }
+  } catch (error) {
+    console.error('Failed to assign rule roles:', error);
   }
 }
 

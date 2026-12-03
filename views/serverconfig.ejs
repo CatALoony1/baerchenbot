@@ -187,6 +187,24 @@
     <br>
     <hr>
     <br>
+    <p>Welche Rollen/Platzhalter sollen nach dem akzeptieren der Regeln noch vergeben werden?</p>
+    <form action="/serverconfig/rule-accept-roles" method="POST">
+      <input type="hidden" name="guildId" value="<%= selectedServerId %>">
+      <select name="roles" id="roles" multiple>
+        <option value="" disabled <%= (!ruleRoles || ruleRoles.length === 0) ? 'selected' : '' %> hidden>
+          -- Bitte Rolle auswählen --
+        </option>
+        <% alleRollen.forEach(function(role) { %>
+        <option value="<%= role.id %>" <%= (ruleRoles && ruleRoles.length > 0 && ruleRoles.includes(role.id)) ? 'selected' : '' %>>
+          <%= role.name %>
+        </option>
+        <% }); %>
+      </select>
+      <button type="submit">Speichern</button>
+    </form>
+    <br>
+    <hr>
+    <br>
     <p>Den Text am besten in Discord schreiben und hier per Copy&Paste einfügen, damit Pings funktionieren.</p>
     <br>
     <p>Möchtest du den Nutzer pingen, welcher die Benachrichtigung ausgelöst hat, so setze bitte [userPing], [userTag] an der gewünschten Stelle als Platzhalter ein. Dies wird Serverseitig durch den User ersetzt.</p>
