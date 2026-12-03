@@ -191,12 +191,11 @@
     <form action="/serverconfig/rule-accept-roles" method="POST">
       <input type="hidden" name="guildId" value="<%= selectedServerId %>">
       <select name="roles" id="roles" multiple>
-        <option value="" disabled <%= !ruleRoles.length = 0 ? 'selected' : '' %> hidden>
+        <option value="" disabled <%= (!ruleRoles || ruleRoles.length === 0) ? 'selected' : '' %> hidden>
           -- Bitte Rolle auswählen --
         </option>
-
         <% alleRollen.forEach(function(role) { %>
-        <option value="<%= role.id %>" <%= ruleRoles && ruleRoles.length > 0 && ruleRoles.includes(role.id) ? 'selected' : '' %>>
+        <option value="<%= role.id %>" <%= (ruleRoles && ruleRoles.length > 0 && ruleRoles.includes(role.id)) ? 'selected' : '' %>>
           <%= role.name %>
         </option>
         <% }); %>
