@@ -46,6 +46,7 @@ router.get('/', async (req, res) => {
       active: false,
       text: '',
     };
+    let ruleRoles = '';
     if (!req.session.selGuild && !req.query.serverId) {
       req.session.selGuild = servers[0]?.id;
     } else if (
@@ -119,6 +120,8 @@ router.get('/', async (req, res) => {
             } else if (kind === 'TEXT') {
               ai.text = value;
             }
+          } else if (type === 'RULEROLES') {
+            ruleRoles = value;
           }
         }
       }
@@ -138,6 +141,7 @@ router.get('/', async (req, res) => {
       inactive: inactive,
       pingselection: pingselection,
       ai: ai,
+      ruleRoles: ruleRoles,
     });
   } catch (error) {
     console.log(error);
@@ -354,6 +358,36 @@ router.post('/ai-setup', async (req, res) => {
   }
 });
 
+router.post('/ai-setup', async (req, res) => {
+  try {
+    const { roles, guildId } = req.body;
+    console.log(`Setting rulerolesmulti to ${roles} for guild ${guildId}`);
+    const cfg = await Config.findOne({
+      guildId: guildId,
+      key: 'RULEROLES_MULTI',
+    });
+    if (cfg) {
+      conf.value = roles.length > 0 ? roles.join(',') : '';
+      conf.save();
+    } else {
+      const newCfg = new Config({
+        guildId: guildId,
+        key: 'RULEROLES_MULTI',
+        value: roles.length > 0 ? roles.join(',') : '',
+      });
+      await newCfg.save();
+    }
+    await refreshConfCache(guildId);
+    const targetUrl = guildId
+      ? `/serverconfig?serverId=${guildId}`
+      : '/serverconfig';
+    return res.redirect(targetUrl);
+  } catch (error) {
+    console.log(error);
+    return res.render('serverconfig', getErrorReturn(req, error));
+  }
+});
+
 async function addToDb(giphyId, text, header, ping, guildId, identifier) {
   const gifId = giphyId || '';
   const txt = text || '';
@@ -476,6 +510,7 @@ function getErrorReturn(req, error) {
       active: false,
       text: '',
     },
+    ruleRoles: '',
   };
 }
 module.exports = router;
