@@ -24,6 +24,9 @@ module.exports = {
       if (fetchedReaction.partial) {
         fetchedReaction = await fetchedReaction.fetch();
       }
+      if (fetchedReaction.message.partial) {
+        await fetchedReaction.message.fetch();
+      }
       if (
         fetchedReaction.emoji.name === '⭐' &&
         fetchedReaction.count === 3 &&
@@ -52,54 +55,41 @@ module.exports = {
                 .get(fetchedReaction.message.guild.id)
                 .get('QUOTE_ID'),
             ));
-          const counter = await QuoteCounter.findOne({
-            guildId: fetchedReaction.message.guild.id,
-          });
-          let quoteNumber;
-          if (!counter) {
-            const newCounter = new QuoteCounter({
-              guildId: fetchedReaction.message.guild.id,
-              counter: 1,
-            });
-            await newCounter.save();
-            quoteNumber = 1;
-          } else {
-            counter.counter += 1;
-            quoteNumber = counter.counter;
-            await counter.save();
-          }
+          const counter = await QuoteCounter.findOneAndUpdate(
+            { guildId: fetchedReaction.message.guild.id },
+            { $inc: { counter: 1 } },
+            { upsert: true, new: true },
+          );
+          const quoteNumber = counter.counter;
+
           let image = null;
           let content = null;
           if (fetchedReaction.message.content.length > 0) {
             content = fetchedReaction.message.content;
-            if (content.includes('<@')) {
-              let users = [];
-              let temparray = content.split('<@');
-              for (let i = 0; i < temparray.length; i++) {
-                const userId = temparray[i].substring(
-                  0,
-                  temparray[i].indexOf('>'),
-                );
-                if (userId && userId.length) {
-                  const memberObj =
-                    await fetchedReaction.message.guild.members.fetch(userId);
-                  users.push({
-                    userId: userId,
-                    userName: memberObj.user.displayName,
-                  });
-                }
-              }
-              if (users.length > 0) {
-                for (let i = 0; i < users.length; i++) {
-                  content = content.replace(
-                    `<@${users[i].userId}>`,
-                    users[i].userName,
-                  );
-                }
-              }
+
+            const mentionMatches = [...content.matchAll(/<@!?(\d+)>/g)];
+            for (const match of mentionMatches) {
+              const fullMention = match[0];
+              const userId = match[1];
+
+              const memberObj = await fetchedReaction.message.guild.members
+                .fetch(userId)
+                .catch(() => null);
+
+              const replacement = memberObj
+                ? `@${memberObj.displayName}`
+                : fullMention;
+              content = content.replaceAll(fullMention, replacement);
             }
           }
-          if (content && fetchedReaction.message.attachments.size === 1) {
+
+          const hasImageAttachment =
+            fetchedReaction.message.attachments.size === 1 &&
+            fetchedReaction.message.attachments
+              .first()
+              .contentType?.startsWith('image/');
+
+          if (content && hasImageAttachment) {
             image = await createQuoteFromImage({
               quoteNumber: quoteNumber,
               imageURL: fetchedReaction.message.attachments.first().url,
@@ -116,7 +106,7 @@ module.exports = {
               quote: content,
               author: fetchedReaction.message.author.username,
             });
-          } else {
+          } else if (hasImageAttachment) {
             image = await createQuoteFromImage({
               quoteNumber: quoteNumber,
               imageURL: fetchedReaction.message.attachments.first().url,
@@ -124,14 +114,16 @@ module.exports = {
             });
           }
 
-          const attachment = new AttachmentBuilder(image, {
-            name: 'quote.png',
-          });
+          if (image) {
+            const attachment = new AttachmentBuilder(image, {
+              name: 'quote.png',
+            });
 
-          await targetChannel.send({
-            content: fetchedReaction.message.url,
-            files: [attachment],
-          });
+            await targetChannel.send({
+              content: fetchedReaction.message.url,
+              files: [attachment],
+            });
+          }
         }
       }
     } catch (error) {
