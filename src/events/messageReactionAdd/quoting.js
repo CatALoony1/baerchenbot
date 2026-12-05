@@ -82,7 +82,7 @@ module.exports = {
                 );
                 if (userId && userId.length) {
                   const memberObj =
-                    await reaction.message.guild.members.fetch(userId);
+                    await fetchedReaction.message.guild.members.fetch(userId);
                   users.push({
                     userId: userId,
                     userName: memberObj.user.displayName,
