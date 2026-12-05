@@ -367,8 +367,8 @@ router.post('/rule-accept-roles', async (req, res) => {
       key: 'RULEROLES_MULTI',
     });
     if (cfg) {
-      conf.value = roles.length > 0 ? roles.join(',') : '';
-      conf.save();
+      cfg.value = roles.length > 0 ? roles.join(',') : '';
+      cfg.save();
     } else {
       const newCfg = new Config({
         guildId: guildId,
