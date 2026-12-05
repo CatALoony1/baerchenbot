@@ -75,7 +75,7 @@ module.exports = {
             if (content.includes('<@')) {
               let users = [];
               let temparray = content.split('<@');
-              for (let i = 1; i < temparray.length; i++) {
+              for (let i = 0; i < temparray.length; i++) {
                 const userId = temparray[i].substring(
                   0,
                   temparray[i].indexOf('>'),
@@ -90,7 +90,7 @@ module.exports = {
                 }
               }
               if (users.length > 0) {
-                for (let i = 1; i < users.length; i++) {
+                for (let i = 0; i < users.length; i++) {
                   content = content.replace(
                     `<@${users[i].userId}>`,
                     users[i].userName,
