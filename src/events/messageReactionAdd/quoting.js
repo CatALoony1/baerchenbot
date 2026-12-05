@@ -69,24 +69,51 @@ module.exports = {
             await counter.save();
           }
           let image = null;
-          if (
-            fetchedReaction.message.content.length > 0 &&
-            fetchedReaction.message.attachments.size === 1
-          ) {
+          let content = null;
+          if (fetchedReaction.message.content.length > 0) {
+            content = fetchedReaction.message.content.length > 0;
+            if (content.includes('<@')) {
+              let users = [];
+              let temparray = content.split('<@');
+              for (let i = 1; i < temparray.length; i++) {
+                const userId = temparray[i].subString(
+                  0,
+                  temparray[i].indexOf('>'),
+                );
+                if (userId && userId.length) {
+                  const memberObj =
+                    await reaction.message.guild.members.fetch(userId);
+                  users.push({
+                    userId: userId,
+                    userName: memberObj.user.displayName,
+                  });
+                }
+              }
+              if (users.length > 0) {
+                for (let i = 1; i < users.length; i++) {
+                  content = content.replace(
+                    `<@${users[i].userId}>`,
+                    users[i].userName,
+                  );
+                }
+              }
+            }
+          }
+          if (content && fetchedReaction.message.attachments.size === 1) {
             image = await createQuoteFromImage({
               quoteNumber: quoteNumber,
               imageURL: fetchedReaction.message.attachments.first().url,
               username: fetchedReaction.message.author.username,
-              text: fetchedReaction.message.content,
+              text: content,
             });
-          } else if (fetchedReaction.message.content.length > 0) {
+          } else if (content) {
             image = await createQuote({
               quoteNumber: quoteNumber,
               avatarURL: fetchedReaction.message.author.displayAvatarURL({
                 extension: 'png',
                 size: 512,
               }),
-              quote: fetchedReaction.message.content,
+              quote: content,
               author: fetchedReaction.message.author.username,
             });
           } else {
@@ -102,6 +129,7 @@ module.exports = {
           });
 
           await targetChannel.send({
+            content: fetchedReaction.message.url,
             files: [attachment],
           });
         }
