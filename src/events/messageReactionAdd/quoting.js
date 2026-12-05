@@ -76,7 +76,7 @@ module.exports = {
               let users = [];
               let temparray = content.split('<@');
               for (let i = 1; i < temparray.length; i++) {
-                const userId = temparray[i].subString(
+                const userId = temparray[i].substring(
                   0,
                   temparray[i].indexOf('>'),
                 );
