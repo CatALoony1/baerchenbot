@@ -14,6 +14,9 @@ module.exports = {
       message.channel.id ===
         serverConfCache.get(message.guild.id).get('VORSTELLUNG_ID')
     ) {
+      if (message.partial) {
+        await message.fetch();
+      }
       await Vorstellung.deleteOne({
         guildId: message.guild.id,
         userId: message.author.id,
