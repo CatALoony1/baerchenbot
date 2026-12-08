@@ -26,6 +26,29 @@ const client = new Discord.Client({
   ],
 });
 client.commands = new Discord.Collection();
+const miesmuschel = new Discord.Client({ intents: [] });
+
+miesmuschel.once('clientReady', (readyClient) => {
+  console.log(`Keepalive online für ${readyClient.user.tag}`);
+});
+
+let isShuttingDown = false;
+async function shutdown(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`Signal ${signal} empfangen – fahre Clients sauber herunter...`);
+  try {
+    await Promise.allSettled([client?.destroy(), miesmuschel?.destroy()]);
+    console.log('Beide Discord-Clients sauber getrennt.');
+    process.exit(0);
+  } catch (err) {
+    console.error('Fehler beim Herunterfahren:', err);
+    process.exit(1);
+  }
+}
+
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGTERM', () => shutdown('SIGTERM'));
 
 (async () => {
   await logToFile.run(client);
@@ -66,7 +89,9 @@ client.commands = new Discord.Collection();
       client.on(eventName, (...args) => event.run(...args, client));
     }
   }
-  client.login(process.env.TOKEN);
+
+  await client.login(process.env.TOKEN);
+  await miesmuschel.login(process.env.MIESMUSCHEL_TOKEN);
 })();
 
 client.on('interactionCreate', async (interaction) => {
@@ -82,5 +107,3 @@ client.on('interactionCreate', async (interaction) => {
     }
   }
 });
-
-client.login(process.env.TOKEN);
