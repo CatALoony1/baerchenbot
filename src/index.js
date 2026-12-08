@@ -32,6 +32,21 @@ miesmuschel.once('clientReady', (readyClient) => {
   console.log(`Keepalive online für ${readyClient.user.tag}`);
 });
 
+let isShuttingDown = false;
+async function shutdown(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  try {
+    await Promise.allSettled([client?.destroy(), miesmuschel?.destroy()]);
+    process.exit(0);
+  } catch (err) {
+    console.error('Fehler beim Herunterfahren:', err);
+    process.exit(1);
+  }
+}
+
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGTERM', () => shutdown('SIGTERM'));
 (async () => {
   try {
     await logToFile.run(client);
@@ -74,9 +89,9 @@ miesmuschel.once('clientReady', (readyClient) => {
       }
     }
 
-    await client.login(process.env.TOKEN);
+    client.login(process.env.TOKEN);
     if (!process.env.DEV_PORT) {
-      await miesmuschel.login(process.env.MIESMUSCHEL_ID);
+      miesmuschel.login(process.env.MIESMUSCHEL_ID);
     }
   } catch (error) {
     console.log(error);
