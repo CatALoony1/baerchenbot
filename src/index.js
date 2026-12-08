@@ -49,12 +49,10 @@ async function shutdown(signal) {
 
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));
-console.log('test');
 
 (async () => {
   try {
-    console.log('start async method');
-    //await logToFile.run(client);
+    await logToFile.run(client);
     process.on('uncaughtException', (err) => {
       console.log(`FATAL UNCAUGHT EXCEPTION:`, err.stack || err);
       setTimeout(() => process.exit(1), 500);
