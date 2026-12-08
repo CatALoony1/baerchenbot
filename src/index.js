@@ -26,47 +26,76 @@ const client = new Discord.Client({
   ],
 });
 client.commands = new Discord.Collection();
+const miesmuschel = new Discord.Client({ intents: [] });
 
+miesmuschel.once('clientReady', (readyClient) => {
+  console.log(`Keepalive online für ${readyClient.user.tag}`);
+});
+
+let isShuttingDown = false;
+async function shutdown(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  try {
+    await Promise.allSettled([client?.destroy(), miesmuschel?.destroy()]);
+    process.exit(0);
+  } catch (err) {
+    console.error('Fehler beim Herunterfahren:', err);
+    process.exit(1);
+  }
+}
+
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGTERM', () => shutdown('SIGTERM'));
 (async () => {
-  await logToFile.run(client);
-  process.on('uncaughtException', (err) => {
-    console.log(`FATAL UNCAUGHT EXCEPTION:`, err.stack || err);
-    setTimeout(() => process.exit(1), 500);
-  });
+  try {
+    await logToFile.run(client);
+    process.on('uncaughtException', (err) => {
+      console.log(`FATAL UNCAUGHT EXCEPTION:`, err.stack || err);
+      setTimeout(() => process.exit(1), 500);
+    });
 
-  process.on('unhandledRejection', (reason) => {
-    console.log(`UNHANDLED PROMISE REJECTION:`, reason);
-  });
-  await registerCommands();
-  const commandsPath = path.join(__dirname, 'commands');
-  const getFiles = (dir) => {
-    let files = [];
-    const items = fs.readdirSync(dir, { withFileTypes: true });
-    for (const item of items) {
-      if (item.isDirectory())
-        files = [...files, ...getFiles(path.join(dir, item.name))];
-      else if (item.name.endsWith('.js')) files.push(path.join(dir, item.name));
+    process.on('unhandledRejection', (reason) => {
+      console.log(`UNHANDLED PROMISE REJECTION:`, reason);
+    });
+    await registerCommands();
+    const commandsPath = path.join(__dirname, 'commands');
+    const getFiles = (dir) => {
+      let files = [];
+      const items = fs.readdirSync(dir, { withFileTypes: true });
+      for (const item of items) {
+        if (item.isDirectory())
+          files = [...files, ...getFiles(path.join(dir, item.name))];
+        else if (item.name.endsWith('.js'))
+          files.push(path.join(dir, item.name));
+      }
+      return files;
+    };
+    const commandFiles = getFiles(commandsPath);
+    for (const filePath of commandFiles) {
+      const command = require(filePath);
+      if (command.data && command.run) {
+        client.commands.set(command.data.name, command);
+      }
     }
-    return files;
-  };
-  const commandFiles = getFiles(commandsPath);
-  for (const filePath of commandFiles) {
-    const command = require(filePath);
-    if (command.data && command.run) {
-      client.commands.set(command.data.name, command);
+    const eventFiles = getFiles(path.join(__dirname, 'events'));
+    for (const filePath of eventFiles) {
+      const event = require(filePath);
+      const eventName = event.name || path.basename(path.dirname(filePath));
+      if (event.once) {
+        client.once(eventName, (...args) => event.run(...args, client));
+      } else {
+        client.on(eventName, (...args) => event.run(...args, client));
+      }
     }
+
+    client.login(process.env.TOKEN);
+    if (!process.env.DEV_PORT) {
+      miesmuschel.login(process.env.MIESMUSCHEL_ID);
+    }
+  } catch (error) {
+    console.log(error);
   }
-  const eventFiles = getFiles(path.join(__dirname, 'events'));
-  for (const filePath of eventFiles) {
-    const event = require(filePath);
-    const eventName = event.name || path.basename(path.dirname(filePath));
-    if (event.once) {
-      client.once(eventName, (...args) => event.run(...args, client));
-    } else {
-      client.on(eventName, (...args) => event.run(...args, client));
-    }
-  }
-  client.login(process.env.TOKEN);
 })();
 
 client.on('interactionCreate', async (interaction) => {
@@ -82,5 +111,4 @@ client.on('interactionCreate', async (interaction) => {
     }
   }
 });
-
 client.login(process.env.TOKEN);
