@@ -49,7 +49,7 @@ async function shutdown(signal) {
 
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));
-
+console.log('Test');
 (async () => {
   try {
     await logToFile.run(client);
