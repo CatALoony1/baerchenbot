@@ -91,7 +91,9 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
   }
 
   await client.login(process.env.TOKEN);
-  await miesmuschel.login(process.env.MIESMUSCHEL_TOKEN);
+  if (!process.env.DEV_PORT) {
+    await miesmuschel.login(process.env.MIESMUSCHEL_ID);
+  }
 })();
 
 client.on('interactionCreate', async (interaction) => {
