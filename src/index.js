@@ -52,7 +52,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
 console.log('Test');
 (async () => {
   try {
-    await logToFile.run(client);
+    //await logToFile.run(client);
     process.on('uncaughtException', (err) => {
       console.log(`FATAL UNCAUGHT EXCEPTION:`, err.stack || err);
       setTimeout(() => process.exit(1), 500);
