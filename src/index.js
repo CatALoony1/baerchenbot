@@ -36,20 +36,17 @@ let isShuttingDown = false;
 async function shutdown(signal) {
   if (isShuttingDown) return;
   isShuttingDown = true;
-  //console.log(`Signal ${signal} empfangen – fahre Clients sauber herunter...`);
   try {
     await Promise.allSettled([client?.destroy(), miesmuschel?.destroy()]);
-    //console.log('Beide Discord-Clients sauber getrennt.');
     process.exit(0);
   } catch (err) {
-    //console.error('Fehler beim Herunterfahren:', err);
+    console.error('Fehler beim Herunterfahren:', err);
     process.exit(1);
   }
 }
 
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));
-//console.log('Test');
 (async () => {
   try {
     await logToFile.run(client);
