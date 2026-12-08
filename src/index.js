@@ -36,23 +36,23 @@ let isShuttingDown = false;
 async function shutdown(signal) {
   if (isShuttingDown) return;
   isShuttingDown = true;
-  console.log(`Signal ${signal} empfangen – fahre Clients sauber herunter...`);
+  //console.log(`Signal ${signal} empfangen – fahre Clients sauber herunter...`);
   try {
     await Promise.allSettled([client?.destroy(), miesmuschel?.destroy()]);
-    console.log('Beide Discord-Clients sauber getrennt.');
+    //console.log('Beide Discord-Clients sauber getrennt.');
     process.exit(0);
   } catch (err) {
-    console.error('Fehler beim Herunterfahren:', err);
+    //console.error('Fehler beim Herunterfahren:', err);
     process.exit(1);
   }
 }
 
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));
-console.log('Test');
+//console.log('Test');
 (async () => {
   try {
-    //await logToFile.run(client);
+    await logToFile.run(client);
     process.on('uncaughtException', (err) => {
       console.log(`FATAL UNCAUGHT EXCEPTION:`, err.stack || err);
       setTimeout(() => process.exit(1), 500);
