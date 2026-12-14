@@ -135,6 +135,18 @@ async function giveXP(member, channel, message, bonusXp = 0) {
                     name: newRole,
                     reason: 'Neue Levelrolle',
                   });
+                  if (confCache.get(member.guild.id).get('LVL_ROLE_ABOVE')) {
+                    const targetRole =
+                      member.guild.roles.cache.get(
+                        confCache.get(member.guild.id).get('LVL_ROLE_ABOVE'),
+                      ) ??
+                      (await member.guild.roles.fetch(
+                        confCache.get(member.guild.id).get('LVL_ROLE_ABOVE'),
+                      ));
+                    if (targetRole) {
+                      await role.setPosition(targetRole.position - 1);
+                    }
+                  }
                 }
                 await member.roles.add(role);
                 description =

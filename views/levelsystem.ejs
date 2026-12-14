@@ -75,6 +75,19 @@
       <input type="radio" id="customName" name="lvlRoles" value="customName" <%= lvlsys.lvlRoles ? 'checked' : '' %>>
       <br />
       <div id="roleNames"></div>
+      <br /> <br />
+      <p>Unter welcher Rolle sollen die Levelrollen erstellt werden?</p>
+      <select name="roleAbove" onchange="this.form.submit()">
+        <option value="" <%= !lvlsys.roleAbove ? 'selected' : '' %> hidden>
+          -- Bitte Rolle auswählen --
+        </option>
+        <% alleRollen.forEach(function(role) { %>
+        <option value="<%= role.id %>" <%= lvlsys.roleAbove && role.id === lvlsys.roleAbove ? 'selected' : '' %>>
+          <%= role.name %>
+        </option>
+        <% }); %>
+      </select>
+      <br />
       <button type="submit">Speichern</button>
     </form>
     <br />
