@@ -137,10 +137,10 @@ async function giveXP(member, channel, message, bonusXp = 0) {
                   });
                   if (confCache.get(member.guild.id).get('LVL_ROLE_ABOVE')) {
                     const targetRole =
-                      guild.roles.cache.get(
+                      member.guild.roles.cache.get(
                         confCache.get(member.guild.id).get('LVL_ROLE_ABOVE'),
                       ) ??
-                      (await guild.roles.fetch(
+                      (await member.guild.roles.fetch(
                         confCache.get(member.guild.id).get('LVL_ROLE_ABOVE'),
                       ));
                     if (targetRole) {
