@@ -25,7 +25,9 @@ router.get('/', async (req, res) => {
       bonusXpBild: 0,
       bonusXpNachricht: 0,
       bonusXpZeichen: 0,
+      roleAbove: '',
     };
+    let rollen = [];
     const allowedGuilds = req.session.guildIds;
     if (allowedGuilds !== 'all') {
       const allowedIds = allowedGuilds.split(',').map((id) => id.trim());
@@ -43,6 +45,10 @@ router.get('/', async (req, res) => {
     if (selectedServerId) {
       const selectedGuild = client.guilds.cache.get(selectedServerId);
       if (selectedGuild) {
+        rollen = selectedGuild.roles.cache.map((role) => ({
+          id: role.id,
+          name: role.name,
+        }));
         const lvlConf = await Config.find({
           guildId: selectedServerId,
           key: { $regex: '^LVL' },
@@ -67,6 +73,7 @@ router.get('/', async (req, res) => {
             config.LVL_BONUS_XP_NACHRICHT ?? '0',
           );
           lvlsys.bonusXpZeichen = Number(config.LVL_BONUS_XP_ZEICHEN ?? '0');
+          lvlsys.roleAbove = config.LVL_ROLE_ABOVE ?? '';
         }
       }
     }
@@ -77,6 +84,7 @@ router.get('/', async (req, res) => {
       lvlsys: lvlsys,
       error: null,
       quizlevel: quizlevel,
+      alleRollen: rollen,
     });
   } catch (error) {
     console.log(error);
@@ -96,8 +104,13 @@ router.get('/', async (req, res) => {
         lvlRoles: false,
         numNamePrefix: '',
         customRoleNames: '',
+        bonusXpBild: 0,
+        bonusXpNachricht: 0,
+        bonusXpZeichen: 0,
+        roleAbove: '',
       },
       quizlevel: 0,
+      alleRollen: [],
     });
   }
 });
@@ -114,10 +127,11 @@ router.post('/save', async (req, res) => {
       lvlRole,
       lvlRoles,
       roleName,
+      roleAbove,
       guildId,
     } = req.body;
     console.log(
-      `/save call with guildId: ${guildId}, text: ${text}, xpMessage: ${xpMessage}, xpVoice: ${xpVoice}, lvlSys: ${lvlSys}, xpLvlUp: ${xpLvlUp}, lvlRole: ${lvlRole}, lvlRoles: ${lvlRoles}, roleName: ${roleName}`,
+      `/save call with guildId: ${guildId}, text: ${text}, xpMessage: ${xpMessage}, xpVoice: ${xpVoice}, lvlSys: ${lvlSys}, xpLvlUp: ${xpLvlUp}, lvlRole: ${lvlRole}, lvlRoles: ${lvlRoles}, roleName: ${roleName}, roleAbove: ${roleAbove}`,
     );
     if (lvlRoles == 'customName' && roleName.split(',').length <= 1) {
       throw new Error(
@@ -135,6 +149,7 @@ router.post('/save', async (req, res) => {
       { key: 'LVL_ROLES', value: lvlRoles == 'customName' ? 'J' : 'N' },
       { key: 'LVL_CUS_NAME', value: lvlRoles == 'customName' ? roleName : '' },
       { key: 'LVL_NUM_NAME', value: lvlRoles != 'customName' ? roleName : '' },
+      { key: 'LVL_ROLE_ABOVE', value: roleAbove },
     ];
     const bulkOps = bulkObj.map((config) => ({
       updateOne: {
@@ -159,6 +174,7 @@ router.post('/save', async (req, res) => {
       error: error.message,
       lvlsys: {
         lvlUpTxt: '',
+        lvlUpTxtRole: '',
         xpMessage: 0,
         xpVoice: 0,
         lvlSys: false,
@@ -167,8 +183,13 @@ router.post('/save', async (req, res) => {
         lvlRoles: false,
         numNamePrefix: '',
         customRoleNames: '',
+        bonusXpBild: 0,
+        bonusXpNachricht: 0,
+        bonusXpZeichen: 0,
+        roleAbove: '',
       },
       quizlevel: 0,
+      alleRollen: [],
     });
   }
 });
@@ -206,6 +227,7 @@ router.post('/bonusXp', async (req, res) => {
       error: error.message,
       lvlsys: {
         lvlUpTxt: '',
+        lvlUpTxtRole: '',
         xpMessage: 0,
         xpVoice: 0,
         lvlSys: false,
@@ -214,8 +236,13 @@ router.post('/bonusXp', async (req, res) => {
         lvlRoles: false,
         numNamePrefix: '',
         customRoleNames: '',
+        bonusXpBild: 0,
+        bonusXpNachricht: 0,
+        bonusXpZeichen: 0,
+        roleAbove: '',
       },
       quizlevel: 0,
+      alleRollen: [],
     });
   }
 });
@@ -253,6 +280,7 @@ router.post('/quizlevel', async (req, res) => {
       error: error.message,
       lvlsys: {
         lvlUpTxt: '',
+        lvlUpTxtRole: '',
         xpMessage: 0,
         xpVoice: 0,
         lvlSys: false,
@@ -261,8 +289,13 @@ router.post('/quizlevel', async (req, res) => {
         lvlRoles: false,
         numNamePrefix: '',
         customRoleNames: '',
+        bonusXpBild: 0,
+        bonusXpNachricht: 0,
+        bonusXpZeichen: 0,
+        roleAbove: '',
       },
       quizlevel: 0,
+      alleRollen: [],
     });
   }
 });
