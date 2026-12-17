@@ -696,8 +696,8 @@ async function createQuoteFromImage({
 
   // Schriftgröße abhängig von der Bildauflösung.
   const baseFontSize = Math.max(
-    12,
-    Math.min(72, Math.round(shortSide * 0.042)),
+    15,
+    Math.min(65, Math.round(shortSide * 0.042)),
   );
 
   const textY =
