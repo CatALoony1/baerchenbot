@@ -59,7 +59,7 @@ module.exports = {
       return;
     }
     try {
-      await interaction.deferReply();
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       let wortobj = interaction.options.get('wort');
       let wort = null;
       let user = interaction.user;
@@ -107,10 +107,13 @@ module.exports = {
           `${leerzeichen}\n\n${wort.replaceAll(' ', '').length} Buchstaben`,
         )
         .setThumbnail(`attachment://hangman0.png`);
-      const message = await interaction.editReply({
+      const message = await interaction.channel.send({
         embeds: [hangman],
         files: [file],
       });
+      await interaction.editReply(
+        'Hangman Spiel gestartet! Viel Spaß beim Raten!',
+      );
       const hangmanData = new Hangman({
         authorId: user.id,
         guildId: interaction.guild.id,
