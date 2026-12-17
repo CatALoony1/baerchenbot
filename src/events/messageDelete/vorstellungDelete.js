@@ -14,16 +14,12 @@ module.exports = {
       message.channel.id ===
         serverConfCache.get(message.guild.id).get('VORSTELLUNG_ID')
     ) {
-      if (message.partial) {
-        await message.fetch();
-      }
       await Vorstellung.deleteOne({
         guildId: message.guild.id,
-        userId: message.author.id,
         messageId: message.id,
       });
       console.log(
-        `Vorstellung deleted for user ${message.author.tag} in guild ${message.guild.name}`,
+        `Vorstellung deleted ${message.id} in guild ${message.guild.name}`,
       );
     }
   },
