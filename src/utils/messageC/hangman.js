@@ -40,7 +40,7 @@ async function hangman(message) {
       return;
     }
     if (message.author.id === hangman.authorId) {
-      await message.reply('Deiner eigener Buchstabe zählt nicht!');
+      await message.reply('Dein eigener Buchstabe zählt nicht!');
       return;
     }
     const targetUserObj = await message.guild.members.fetch(hangman.authorId);

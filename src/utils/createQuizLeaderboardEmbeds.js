@@ -7,7 +7,7 @@ async function createQuizLeaderboardEmbeds(page, client, guildId) {
   });
 
   if (fetchedStats.length === 0) {
-    console.log('ERROR: Niemand auf dem Server hat Level');
+    console.log('WARN: Niemand auf dem Server hat QuizStats');
     return undefined;
   }
   let oldUsers = [];
